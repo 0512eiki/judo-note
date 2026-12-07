@@ -163,6 +163,11 @@ main.wide{max-width:1320px}
   .r-write .cw-ta{padding:10px 11px}
 }
 /* 全画面の書く画面：キーボードが出ている間は、字数を隠し、上の帯を細くして、書く欄を広く */
+.who-av{width:32px;height:32px;border-radius:50%;color:#fff;display:inline-grid;place-items:center;font-weight:800;font-size:calc(15*var(--u));flex:none}.who-av.sm{width:24px;height:24px;font-size:calc(12*var(--u))}
+.memo-bar b.rw-who{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;white-space:normal}.rw-nm{display:block;text-align:left;min-width:0;line-height:1.15}
+.rw-nm>span:first-child{font-size:calc(17*var(--u));font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw;display:inline-block;vertical-align:bottom}.rw-nm small{display:block;font-size:calc(11.5*var(--u));color:var(--dim);font-weight:700;white-space:nowrap}
+.memo.rw .memo-ctx{border-left:5px solid var(--who)}.memo.rw .memo-ta{border-left:5px solid var(--who)}
+.r-target{justify-content:flex-start}.r-target .r-tn{color:var(--text);margin-right:8px;font-size:calc(14*var(--u))}
 .memo.rw .memo-count{display:none}.rw-seg{margin:8px 12px 0;flex:0 0 auto}.memo.rw .memo-ta{min-height:0}.memo.rw.kb .memo-ctx{max-height:36%}
 .rw-tools{flex:0 0 auto;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--panel2)}.memo.kb .rw-tools{padding-bottom:8px}
 .rw-tools .btn.sm{font-size:calc(15*var(--u));padding:8px 12px;white-space:nowrap;flex:0 0 auto}.rw-tools .micbox{flex-wrap:nowrap}.memo.rw[data-mode=en] .rw-tr{display:none}.rw-seen{margin-left:auto}
@@ -736,7 +741,7 @@ const I18N = {
   v_soon:'🗑 まもなく削除', v_soon_help:'保存容量がいっぱいに近いため、次に動画が送られたときに古い順に削除されます。残したい場合はダウンロードしてください。', v_near:'保存容量が残りわずかです。いっぱいになると、古い動画から自動で削除されます。',  v_freed:'容量を空けるため、古い動画 {n}本を削除しました。', v_auto:'チームの保存容量（約95GB）がいっぱいになると、古い動画から自動で削除されます。残したい動画はダウンロードしておいてください。',
   v_all:'全員', v_for:'誰の動画か', v_pick:'選手を選ぶ', v_team_help:'チーム全員の動画です（新しい順）。選手ごとの画面の「動画」タブでも見られます。',
   cc_title:'コーチからのコメント', cc_mine:'自分の感想', cc_prev:'前の日', cc_next:'次の日', cc_swipe:'左右にスワイプで前後の日', cal_title:'カレンダー', cal_help:'日にちを押すと、その日の記録が見られます。', cal_prev:'前の月', cal_next:'次の月', cal_none:'この日の記録はありません。', cal_run:'🏃 ランニング {t}', cal_match:'🥋 試合：{n}', cal_lg:{good:'よい',mid:'ふつう',low:'低め',abs:'欠席・休み'}, cal_marks:['💪 エクストラ','🏃 ランニング','🥋 試合','💬 コメント'],
-  cc_more:'続きを読む ▾', cc_less:'閉じる ▴', ent_more:'もっと見る（あと{n}日） ▾', memo_done:'完了', memo_cancel:'閉じる', rw_ok:'確認 ➤', rw_toen:'🌐 英語にする', rw_ja:'日本語で書く', rw_en:'English（届く文）', rw_needen:'先に「🌐 英語にする」を押すか、English に書いてください', w_restored:'✏️ 書きかけを戻しました', mc_note:'{n}さんの感想・{d}', mc_q:'{n}さんとのやりとり', mc_none:'感想は書かれていません。', mc_hide:'隠す ▴', mc_show:'表示 ▾', memo_chars:'{n}文字',
+  cc_more:'続きを読む ▾', cc_less:'閉じる ▴', ent_more:'もっと見る（あと{n}日） ▾', memo_done:'完了', memo_cancel:'閉じる', rw_ok:'確認 ➤', rw_to_e:'{d} の記録へ', rw_to_q:'{d} の質問へ', rw_toen:'🌐 英語にする', rw_ja:'日本語で書く', rw_en:'English（届く文）', rw_needen:'先に「🌐 英語にする」を押すか、English に書いてください', w_restored:'✏️ 書きかけを戻しました', mc_note:'{n}さんの感想・{d}', mc_q:'{n}さんとのやりとり', mc_none:'感想は書かれていません。', mc_hide:'隠す ▴', mc_show:'表示 ▾', memo_chars:'{n}文字',
   prof_title:'プロフィール', prof_name:'名前（表示名）', prof_save:'プロフィールを保存', prof_saved:'プロフィールを保存しました', prof_need:'名前を入れてください', prof_help:'階級を変えると、コーチの画面や減量の目印にもすぐ反映されます。',
   v_note:'コメント（なくてもOK）', v_note_ph:'例：1回戦です。組み手の入り方を見てください', v_edit:'直す', v_save:'保存', v_saved:'保存しました',
   t_videos:'動画', v_title:'動画', v_add:'動画を追加', v_file:'動画を選ぶ', v_day:'撮った日', v_name:'タイトル（例：秋季大会 1回戦）', v_upload:'アップロード', v_none:'まだ動画はありません。練習や試合の動画を送ってみよう。', v_none_ro:'まだ動画はありません。保護者やコーチがアップロードすると、ここでいつでも見られます。',
@@ -888,7 +893,7 @@ const I18N = {
   v_soon:'🗑 Will be deleted soon', v_soon_help:'Storage is almost full, so the oldest videos are deleted when the next one is uploaded. Download it if you want to keep it.', v_near:'Video storage is almost full. When it’s full, the oldest videos are deleted automatically.', v_freed:'{n} older video(s) were deleted to make room.', v_auto:'When the team’s storage (about 95 GB) is full, the oldest videos are deleted automatically. Download any you want to keep.',
   v_all:'All', v_for:'Whose video', v_pick:'Choose an athlete', v_team_help:'All of the team’s videos, newest first. You can also find them in each athlete’s Videos tab.',
   cc_title:'From your coach', cc_mine:'Your reflection', cc_prev:'Previous day', cc_next:'Next day', cc_swipe:'Swipe for other days', cal_title:'Calendar', cal_help:'Tap a day to see what you logged.', cal_prev:'Previous month', cal_next:'Next month', cal_none:'Nothing logged on this day.', cal_run:'🏃 Run {t}', cal_match:'🥋 Match: {n}', cal_lg:{good:'Good',mid:'OK',low:'Low',abs:'Absent / off'}, cal_marks:['💪 Extra','🏃 Run','🥋 Match','💬 Comment'],
-  cc_more:'Read more ▾', cc_less:'Show less ▴', ent_more:'Show more ({n} more days) ▾', memo_done:'Done', memo_cancel:'Close', rw_ok:'Check ➤', rw_toen:'🌐 To English', rw_ja:'Write in Japanese', rw_en:'English (sent)', rw_needen:'Tap “Translate to English” first, or write in English', w_restored:'✏️ Restored what you were writing', mc_note:'{n}’s reflection · {d}', mc_q:'Conversation with {n}', mc_none:'No reflection written.', mc_hide:'Hide ▴', mc_show:'Show ▾', memo_chars:'{n} characters',
+  cc_more:'Read more ▾', cc_less:'Show less ▴', ent_more:'Show more ({n} more days) ▾', memo_done:'Done', memo_cancel:'Close', rw_ok:'Check ➤', rw_to_e:'to the {d} log', rw_to_q:'to the {d} question', rw_toen:'🌐 To English', rw_ja:'Write in Japanese', rw_en:'English (sent)', rw_needen:'Tap “Translate to English” first, or write in English', w_restored:'✏️ Restored what you were writing', mc_note:'{n}’s reflection · {d}', mc_q:'Conversation with {n}', mc_none:'No reflection written.', mc_hide:'Hide ▴', mc_show:'Show ▾', memo_chars:'{n} characters',
   prof_title:'Profile', prof_name:'Name (shown to others)', prof_save:'Save profile', prof_saved:'Profile saved', prof_need:'Please enter your name', prof_help:'Changing your weight class also updates your coach’s screen and weight reminders.',
   v_note:'Comment (optional)', v_note_ph:'e.g. Round 1 — please look at how I grip', v_edit:'Edit', v_save:'Save', v_saved:'Saved',
   t_videos:'Videos', v_title:'Videos', v_add:'Add a video', v_file:'Choose a video', v_day:'Date filmed', v_name:'Title (e.g. Fall Open, round 1)', v_upload:'Upload', v_none:'No videos yet.', v_none_ro:'No videos yet. When a parent or the coach uploads one, you can watch it here anytime.',
@@ -1765,10 +1770,13 @@ function memoContext(ta){   // コーチが書くとき：上に選手が書い�
 }
 function memoLabel(ta){const id=ta.id, lb=id&&document.querySelector(`label[for="${id}"]`);return (lb?.textContent||ta.placeholder||'').trim().slice(0,40)}
 // iPhone の返信ページ：1枚の「書く画面」。上に選手の文、下に大きい欄。英語の選手は日本語⇄English をその場で切りかえ、キーボードの上に 🎤・英語にする・見たよ
+const WHO_COL=['#e8590c','#2f9e44','#1971c2','#9c36b5','#c2255c','#0c8599','#5f3dc4','#a35a00'];   // 返信先の選手の色（選手ごとにいつも同じ）
+const whoCol=aid=>{let h=0;for(const c of String(aid||''))h=(h*31+c.charCodeAt(0))>>>0;return WHO_COL[h%WHO_COL.length]};
+const whoAv=(aid,cls='')=>{const a=acct(aid);return `<span class="who-av ${cls}" style="background:${whoCol(aid)}">${esc(a?.short||(a?.name||'?')[0])}</span>`};
 const rwKey=ta=>innerWidth<820&&acct(UI.session)?.role==='coach'&&!UI.previewAs&&UI.view==='reply'&&UI.rtarget&&ta.closest('.r-write')&&document.getElementById(cwIdOf(UI.rtarget))?UI.rtarget:null;
 function rwHtml(ta,key,T){const p=key.split('|'), x=targetText(key), a=acct(x?.aid), en=!!document.getElementById(rjaId(key)), mode=en&&ta.dataset.rja?'ja':'en', L=lang();
   const date=p[0]==='e'?p[2]:thLast(ST.threads.find(t=>t.id===p[1])||{replies:[]}), ctx=memoContext(document.getElementById(cwIdOf(key)));
-  return {mode,en,html:`<div class="memo-bar"><button type="button" class="memo-x" data-act="memo-cancel">${T.memo_cancel}</button><b>${esc(a?.name||'')} · ${fd(date,L)} · ${p[0]==='e'?T.r_k_e:T.r_k_q}</b><button type="button" class="btn sm" data-act="rw-ok">${T.rw_ok}</button></div>
+  return {mode,en,html:`<div class="memo-bar"><button type="button" class="memo-x" data-act="memo-cancel">${T.memo_cancel}</button><b class="rw-who">${whoAv(x?.aid)}<span class="rw-nm"><span>${esc(a?.name||'')}</span>${en?'<span class="lang-tag">EN</span>':''}<small>${(p[0]==='e'?T.rw_to_e:T.rw_to_q).replace('{d}',fd(date,L))}</small></span></b><button type="button" class="btn sm" data-act="rw-ok">${T.rw_ok}</button></div>
     ${ctx?`<div class="memo-ctx"><div class="mc-body">${ctx}</div><button type="button" class="linkish mc-toggle" data-act="memo-ctx">${T.mc_hide}</button></div>`:''}
     ${en?`<div class="segbar rw-seg"><button type="button" data-act="rw-mode" data-v="ja" aria-pressed="${mode==='ja'}">${T.rw_ja}</button><button type="button" data-act="rw-mode" data-v="en" aria-pressed="${mode==='en'}">${T.rw_en}</button></div>`:''}
     <textarea class="memo-ta" id="memo-ta" maxlength="20000" placeholder="${esc(mode==='ja'?T.r_ja:(document.getElementById(cwIdOf(key)).placeholder||''))}"></textarea><div class="memo-count"></div>
@@ -1791,7 +1799,7 @@ function rwOk(){const r=MEMO?.rw;if(!r)return;rwSync();const k=r.key, cw=documen
 function memoOpen(ta){if(MEMO)return;const T=I18N[lang()];
   const el=document.createElement('div');el.className='memo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
   const rk=rwKey(ta), rw=rk&&rwHtml(ta,rk,T);
-  const ctx=rw?'':memoContext(ta), ml=micLangOf(ta);if(ctx)el.classList.add('split');if(rw){el.classList.add('rw');el.dataset.mode=rw.mode}
+  const ctx=rw?'':memoContext(ta), ml=micLangOf(ta);if(ctx)el.classList.add('split');if(rw){el.classList.add('rw');el.dataset.mode=rw.mode;el.style.setProperty('--who',whoCol(targetText(rk)?.aid))}
   el.innerHTML=rw?rw.html:`<div class="memo-bar"><button type="button" class="memo-x" data-act="memo-cancel">${T.memo_cancel}</button><b>${esc(memoLabel(ta))}</b><button type="button" class="btn sm" data-act="memo-done">${T.memo_done}</button></div>
     ${ctx?`<div class="memo-ctx"><div class="mc-body">${ctx}</div><button type="button" class="linkish mc-toggle" data-act="memo-ctx">${T.mc_hide}</button></div>`:''}
     ${SR?`<div class="memo-tools">${micBtn('memo-ta',ml)}<span class="mic-lang"><button type="button" data-act="miclang" data-l="ja-JP" aria-pressed="${ml==='ja-JP'}">日本語</button><button type="button" data-act="miclang" data-l="en-US" aria-pressed="${ml==='en-US'}">EN</button></span></div>`:''}
@@ -2262,10 +2270,10 @@ function replyView(){
   let wr=`<div class="small muted">${pend.length?T.r_choose:T.r_allok}</div>`;
   const k=(UI.rtarget||'').split('|');
   if(k[0]==='e'&&E(k[1],k[2])){const e=E(k[1],k[2]);
-    wr=`<div class="r-target"><span>${T.r_to}：${fd(k[2],L)} · ${T.r_k_e}</span></div>${e.note?`<div class="r-ctx">${esc(e.note)}${ctxTr(UI.rtarget,T)}</div>`:''}
+    wr=`<div class="r-target">${whoAv(aid,'sm')}<span><b class="r-tn">${esc(a.name)}</b>${T.r_to}：${fd(k[2],L)} · ${T.r_k_e}</span></div>${e.note?`<div class="r-ctx">${esc(e.note)}${ctxTr(UI.rtarget,T)}</div>`:''}
       ${rJa(aid,UI.rtarget,T)}${composer({form:'comment',attrs:`data-aid="${k[1]}" data-d="${k[2]}"`,id:`rp-${k[1]}-${k[2]}`,name:'c',ph:T.cmt_ph,send:T.send,extra:`${micBtn(`rp-${k[1]}-${k[2]}`,prefs(aid).lang==='en'?'en-US':'ja-JP')}<button class="btn ghost sm" type="button" data-act="seen" data-aid="${k[1]}" data-d="${k[2]}">${T.seen_btn}</button>`})}${rBack(UI.rtarget,T)}`}
   if(k[0]==='q'){const th=ST.threads.find(x=>x.id===k[1]);if(th){const last=th.replies.filter(r=>r.from!=='coach').slice(-1)[0];
-    wr=`<div class="r-target"><span>${T.r_to}：${fd(thLast(th),L)} · ${T.r_k_q}</span></div><div class="r-ctx">${esc(last?last.text:th.text)}${ctxTr(UI.rtarget,T)}</div>
+    wr=`<div class="r-target">${whoAv(aid,'sm')}<span><b class="r-tn">${esc(a.name)}</b>${T.r_to}：${fd(thLast(th),L)} · ${T.r_k_q}</span></div><div class="r-ctx">${esc(last?last.text:th.text)}${ctxTr(UI.rtarget,T)}</div>
       ${rJa(aid,UI.rtarget,T)}${composer({form:'reply',attrs:`data-id="${th.id}"`,id:`rp-${th.id}`,name:'r',ph:T.reply_ph,send:T.reply,extra:micBtn(`rp-${th.id}`,prefs(aid).lang==='en'?'en-US':'ja-JP')})}${rBack(UI.rtarget,T)}`}}
   const rtab=['ai','habit'].includes(UI.rtab)?UI.rtab:'reply';
   const write=`<div class="rcol r-write card"><div class="row r-mob" style="margin-bottom:10px"><button class="btn ghost sm" data-act="rpane" data-v="log">${T.r_log}</button></div>
