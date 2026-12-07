@@ -154,6 +154,16 @@ main.wide{max-width:1320px}
   .rm{max-width:100%}
 }
 @media (min-width:900px){.r-mob{display:none!important}}
+/* iPhone の「書く」画面：カードの枠と上のタブをなくして、画面の幅いっぱいを使う。選手の文は大きく濃く */
+@media (max-width:520px){
+  main:has(.rgrid[data-pane=write]){padding-inline:10px;padding-top:10px}
+  html:has(.rgrid[data-pane=write]) header.top .tabs{display:none}
+  .rgrid[data-pane=write]>.r-write.card{background:none;border:0;box-shadow:none;padding:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .r-write .r-ctx{font-size:calc(15*var(--u));color:var(--text);line-height:1.6;padding:10px 12px}
+  .r-write .cw-ta{padding:10px 11px}
+}
+/* 全画面の書く画面：キーボードが出ている間は、字数を隠し、上の帯を細くして、書く欄を広く */
+.memo.kb .memo-count{display:none}.memo.kb .memo-bar{padding-block:4px}.memo.kb .memo-tools{padding-top:4px}.memo.kb .mc-toggle{padding-block:2px 4px}.memo.kb .memo-ta{padding-block:10px}
 .card{background:var(--panel);border:1px solid var(--glass-bd);border-radius:var(--radius);box-shadow:var(--shadow),var(--hi);padding:18px;
   -webkit-backdrop-filter:blur(var(--frost)) saturate(1.5);backdrop-filter:blur(var(--frost)) saturate(1.5)}
 .card h2{margin:0 0 12px;font-size:calc(12*var(--u));letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1766,7 +1776,7 @@ function memoOpen(ta){if(MEMO)return;const T=I18N[lang()];
     if(!sc){e.preventDefault();return}
     const top=sc.scrollTop<=0, bot=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1;
     if(sc.scrollHeight<=sc.clientHeight+1||(dy>0&&top)||(dy<0&&bot))e.preventDefault()},{passive:false});
-  const fit=()=>{const vv=window.visualViewport;if(vv){el.style.transform=`translateY(${vv.offsetTop}px)`;el.style.height=vv.height+'px'}};MEMO.fit=fit;fit();   // 表示位置がずれたら、その場ですぐ合わせる（遅れて追いかけると揺れて見える）
+  const fit=()=>{const vv=window.visualViewport;if(vv){el.style.transform=`translateY(${vv.offsetTop}px)`;el.style.height=vv.height+'px';el.classList.toggle('kb',vv.height<screen.height*0.72)}};MEMO.fit=fit;fit();   // 表示位置がずれたら、その場ですぐ合わせる（遅れて追いかけると揺れて見える）
   window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);
   const cnt=()=>{el.querySelector('.memo-count').textContent=T.memo_chars.replace('{n}',mt.value.length)+(ta.maxLength>0?` / ${ta.maxLength}`:'')};cnt();
   mt.addEventListener('input',()=>{ta.value=mt.value;ta.dispatchEvent(new Event('input',{bubbles:true}));cnt()});
