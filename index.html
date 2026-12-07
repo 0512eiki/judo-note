@@ -163,6 +163,9 @@ main.wide{max-width:1320px}
   .r-write .cw-ta{padding:10px 11px}
 }
 /* 全画面の書く画面：キーボードが出ている間は、字数を隠し、上の帯を細くして、書く欄を広く */
+.memo.rw .memo-count{display:none}.rw-seg{margin:8px 12px 0;flex:0 0 auto}.memo.rw .memo-ta{min-height:0}.memo.rw.kb .memo-ctx{max-height:36%}
+.rw-tools{flex:0 0 auto;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--panel2)}.memo.kb .rw-tools{padding-bottom:8px}
+.rw-tools .btn.sm{font-size:calc(15*var(--u));padding:8px 12px;white-space:nowrap;flex:0 0 auto}.rw-tools .micbox{flex-wrap:nowrap}.memo.rw[data-mode=en] .rw-tr{display:none}.rw-seen{margin-left:auto}
 .memo.kb .memo-count{display:none}.memo.kb .memo-bar{padding-block:4px}.memo.kb .memo-tools{padding-top:4px}.memo.kb .mc-toggle{padding-block:2px 4px}.memo.kb .memo-ta{padding-block:10px}
 .card{background:var(--panel);border:1px solid var(--glass-bd);border-radius:var(--radius);box-shadow:var(--shadow),var(--hi);padding:18px;
   -webkit-backdrop-filter:blur(var(--frost)) saturate(1.5);backdrop-filter:blur(var(--frost)) saturate(1.5)}
@@ -733,7 +736,7 @@ const I18N = {
   v_soon:'🗑 まもなく削除', v_soon_help:'保存容量がいっぱいに近いため、次に動画が送られたときに古い順に削除されます。残したい場合はダウンロードしてください。', v_near:'保存容量が残りわずかです。いっぱいになると、古い動画から自動で削除されます。',  v_freed:'容量を空けるため、古い動画 {n}本を削除しました。', v_auto:'チームの保存容量（約95GB）がいっぱいになると、古い動画から自動で削除されます。残したい動画はダウンロードしておいてください。',
   v_all:'全員', v_for:'誰の動画か', v_pick:'選手を選ぶ', v_team_help:'チーム全員の動画です（新しい順）。選手ごとの画面の「動画」タブでも見られます。',
   cc_title:'コーチからのコメント', cc_mine:'自分の感想', cc_prev:'前の日', cc_next:'次の日', cc_swipe:'左右にスワイプで前後の日', cal_title:'カレンダー', cal_help:'日にちを押すと、その日の記録が見られます。', cal_prev:'前の月', cal_next:'次の月', cal_none:'この日の記録はありません。', cal_run:'🏃 ランニング {t}', cal_match:'🥋 試合：{n}', cal_lg:{good:'よい',mid:'ふつう',low:'低め',abs:'欠席・休み'}, cal_marks:['💪 エクストラ','🏃 ランニング','🥋 試合','💬 コメント'],
-  cc_more:'続きを読む ▾', cc_less:'閉じる ▴', ent_more:'もっと見る（あと{n}日） ▾', memo_done:'完了', memo_cancel:'閉じる', w_restored:'✏️ 書きかけを戻しました', mc_note:'{n}さんの感想・{d}', mc_q:'{n}さんとのやりとり', mc_none:'感想は書かれていません。', mc_hide:'隠す ▴', mc_show:'表示 ▾', memo_chars:'{n}文字',
+  cc_more:'続きを読む ▾', cc_less:'閉じる ▴', ent_more:'もっと見る（あと{n}日） ▾', memo_done:'完了', memo_cancel:'閉じる', rw_ok:'確認 ➤', rw_toen:'🌐 英語にする', rw_ja:'日本語で書く', rw_en:'English（届く文）', rw_needen:'先に「🌐 英語にする」を押すか、English に書いてください', w_restored:'✏️ 書きかけを戻しました', mc_note:'{n}さんの感想・{d}', mc_q:'{n}さんとのやりとり', mc_none:'感想は書かれていません。', mc_hide:'隠す ▴', mc_show:'表示 ▾', memo_chars:'{n}文字',
   prof_title:'プロフィール', prof_name:'名前（表示名）', prof_save:'プロフィールを保存', prof_saved:'プロフィールを保存しました', prof_need:'名前を入れてください', prof_help:'階級を変えると、コーチの画面や減量の目印にもすぐ反映されます。',
   v_note:'コメント（なくてもOK）', v_note_ph:'例：1回戦です。組み手の入り方を見てください', v_edit:'直す', v_save:'保存', v_saved:'保存しました',
   t_videos:'動画', v_title:'動画', v_add:'動画を追加', v_file:'動画を選ぶ', v_day:'撮った日', v_name:'タイトル（例：秋季大会 1回戦）', v_upload:'アップロード', v_none:'まだ動画はありません。練習や試合の動画を送ってみよう。', v_none_ro:'まだ動画はありません。保護者やコーチがアップロードすると、ここでいつでも見られます。',
@@ -885,7 +888,7 @@ const I18N = {
   v_soon:'🗑 Will be deleted soon', v_soon_help:'Storage is almost full, so the oldest videos are deleted when the next one is uploaded. Download it if you want to keep it.', v_near:'Video storage is almost full. When it’s full, the oldest videos are deleted automatically.', v_freed:'{n} older video(s) were deleted to make room.', v_auto:'When the team’s storage (about 95 GB) is full, the oldest videos are deleted automatically. Download any you want to keep.',
   v_all:'All', v_for:'Whose video', v_pick:'Choose an athlete', v_team_help:'All of the team’s videos, newest first. You can also find them in each athlete’s Videos tab.',
   cc_title:'From your coach', cc_mine:'Your reflection', cc_prev:'Previous day', cc_next:'Next day', cc_swipe:'Swipe for other days', cal_title:'Calendar', cal_help:'Tap a day to see what you logged.', cal_prev:'Previous month', cal_next:'Next month', cal_none:'Nothing logged on this day.', cal_run:'🏃 Run {t}', cal_match:'🥋 Match: {n}', cal_lg:{good:'Good',mid:'OK',low:'Low',abs:'Absent / off'}, cal_marks:['💪 Extra','🏃 Run','🥋 Match','💬 Comment'],
-  cc_more:'Read more ▾', cc_less:'Show less ▴', ent_more:'Show more ({n} more days) ▾', memo_done:'Done', memo_cancel:'Close', w_restored:'✏️ Restored what you were writing', mc_note:'{n}’s reflection · {d}', mc_q:'Conversation with {n}', mc_none:'No reflection written.', mc_hide:'Hide ▴', mc_show:'Show ▾', memo_chars:'{n} characters',
+  cc_more:'Read more ▾', cc_less:'Show less ▴', ent_more:'Show more ({n} more days) ▾', memo_done:'Done', memo_cancel:'Close', rw_ok:'Check ➤', rw_toen:'🌐 To English', rw_ja:'Write in Japanese', rw_en:'English (sent)', rw_needen:'Tap “Translate to English” first, or write in English', w_restored:'✏️ Restored what you were writing', mc_note:'{n}’s reflection · {d}', mc_q:'Conversation with {n}', mc_none:'No reflection written.', mc_hide:'Hide ▴', mc_show:'Show ▾', memo_chars:'{n} characters',
   prof_title:'Profile', prof_name:'Name (shown to others)', prof_save:'Save profile', prof_saved:'Profile saved', prof_need:'Please enter your name', prof_help:'Changing your weight class also updates your coach’s screen and weight reminders.',
   v_note:'Comment (optional)', v_note_ph:'e.g. Round 1 — please look at how I grip', v_edit:'Edit', v_save:'Save', v_saved:'Saved',
   t_videos:'Videos', v_title:'Videos', v_add:'Add a video', v_file:'Choose a video', v_day:'Date filmed', v_name:'Title (e.g. Fall Open, round 1)', v_upload:'Upload', v_none:'No videos yet.', v_none_ro:'No videos yet. When a parent or the coach uploads one, you can watch it here anytime.',
@@ -1761,15 +1764,41 @@ function memoContext(ta){   // コーチが書くとき：上に選手が書い�
   return '';
 }
 function memoLabel(ta){const id=ta.id, lb=id&&document.querySelector(`label[for="${id}"]`);return (lb?.textContent||ta.placeholder||'').trim().slice(0,40)}
+// iPhone の返信ページ：1枚の「書く画面」。上に選手の文、下に大きい欄。英語の選手は日本語⇄English をその場で切りかえ、キーボードの上に 🎤・英語にする・見たよ
+const rwKey=ta=>innerWidth<820&&acct(UI.session)?.role==='coach'&&!UI.previewAs&&UI.view==='reply'&&UI.rtarget&&ta.closest('.r-write')&&document.getElementById(cwIdOf(UI.rtarget))?UI.rtarget:null;
+function rwHtml(ta,key,T){const p=key.split('|'), x=targetText(key), a=acct(x?.aid), en=!!document.getElementById(rjaId(key)), mode=en&&ta.dataset.rja?'ja':'en', L=lang();
+  const date=p[0]==='e'?p[2]:thLast(ST.threads.find(t=>t.id===p[1])||{replies:[]}), ctx=memoContext(document.getElementById(cwIdOf(key)));
+  return {mode,en,html:`<div class="memo-bar"><button type="button" class="memo-x" data-act="memo-cancel">${T.memo_cancel}</button><b>${esc(a?.name||'')} · ${fd(date,L)} · ${p[0]==='e'?T.r_k_e:T.r_k_q}</b><button type="button" class="btn sm" data-act="rw-ok">${T.rw_ok}</button></div>
+    ${ctx?`<div class="memo-ctx"><div class="mc-body">${ctx}</div><button type="button" class="linkish mc-toggle" data-act="memo-ctx">${T.mc_hide}</button></div>`:''}
+    ${en?`<div class="segbar rw-seg"><button type="button" data-act="rw-mode" data-v="ja" aria-pressed="${mode==='ja'}">${T.rw_ja}</button><button type="button" data-act="rw-mode" data-v="en" aria-pressed="${mode==='en'}">${T.rw_en}</button></div>`:''}
+    <textarea class="memo-ta" id="memo-ta" maxlength="20000" placeholder="${esc(mode==='ja'?T.r_ja:(document.getElementById(cwIdOf(key)).placeholder||''))}"></textarea><div class="memo-count"></div>
+    <div class="rw-tools">${micBtn('memo-ta',mode==='ja'?'ja-JP':micLangOf(document.getElementById(cwIdOf(key))))}${en?`<button type="button" class="btn sm rw-tr" data-act="rw-tr">${T.rw_toen}</button>`:''}${p[0]==='e'&&!E(p[1],p[2])?.seen?`<button type="button" class="btn ghost sm rw-seen" data-act="rw-seen">${T.seen_btn}</button>`:''}</div>`}}
+function memoTa(){if(!MEMO)return null;const t=MEMO.ta;if(t.isConnected)return t;const n=t.id&&document.getElementById(t.id);if(n)MEMO.ta=n;return n||t}   // 裏で画面が作り直されても、今ある欄を使う
+function rwSync(){const mt=document.getElementById('memo-ta'), t=memoTa();if(mt&&t&&t.value!==mt.value){t.value=mt.value;t.dispatchEvent(new Event('input',{bubbles:true}))}}
+function rwMode(m){const r=MEMO?.rw;if(!r)return;rwSync();if(MIC?.id==='memo-ta')micEnd();const T=I18N[lang()], mt=document.getElementById('memo-ta'), nt=document.getElementById(m==='ja'?rjaId(r.key):cwIdOf(r.key));if(!nt)return;
+  r.mode=m;MEMO.ta=nt;MEMO.el.dataset.mode=m;mt.value=nt.value;mt.placeholder=m==='ja'?T.r_ja:(nt.placeholder||'');
+  MEMO.el.querySelectorAll('[data-act=rw-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));const box=MEMO.el.querySelector('.micbox');if(box){box.dataset.l=m==='ja'?'ja-JP':micLangOf(nt);micSync()}
+  mt.dispatchEvent(new Event('rwcount'));mt.focus();const n=mt.value.length;try{mt.setSelectionRange(n,n)}catch(e){}}
+async function rwTr(btn){const r=MEMO?.rw;if(!r||aiBusy('out:'+r.key))return;rwSync();const T=I18N[lang()], m0=MEMO;btn.disabled=true;btn.textContent=T.ai_working;
+  await rtrRun(r.key);if(MEMO!==m0)return;btn.disabled=false;btn.textContent=T.rw_toen;
+  const c=UI.cw?.[cwIdOf(r.key)], cw=document.getElementById(cwIdOf(r.key));if(c?.v&&cw&&cw.value!==c.v){cw.value=c.v;cw.dispatchEvent(new Event('input',{bubbles:true}))}   // 書く画面を開いている間は裏の画面を作り直さないので、訳はここで英語の欄に入れる
+  if((document.getElementById(cwIdOf(r.key))?.value||'').trim())rwMode('en')}
+function rwOk(){const r=MEMO?.rw;if(!r)return;rwSync();const k=r.key, cw=document.getElementById(cwIdOf(k)), v=(cw?.value||'').trim();
+  if(!v){toast(t(r.en&&(document.getElementById(rjaId(k))?.value||'').trim()?'rw_needen':'cw_empty'));return}
+  if(MIC?.id==='memo-ta')micEnd();MEMO.ta=cw;document.getElementById('memo-ta').value=cw.value;memoClose(true);   // 英語の欄に戻して閉じる＝「送る前に確認」になる
+  const f=document.querySelector(`form[data-cw="${cwIdOf(k)}"]`);if(!f)return;f.scrollIntoView({block:'center'});
+  if(r.en&&ST.trOk)f.requestSubmit()}   // 英語の選手は、そのまま「英語と日本語訳を並べて確かめる」画面へ（送るのはそこで「送信する」を押したとき）
 function memoOpen(ta){if(MEMO)return;const T=I18N[lang()];
   const el=document.createElement('div');el.className='memo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-  const ctx=memoContext(ta), ml=micLangOf(ta);if(ctx)el.classList.add('split');
-  el.innerHTML=`<div class="memo-bar"><button type="button" class="memo-x" data-act="memo-cancel">${T.memo_cancel}</button><b>${esc(memoLabel(ta))}</b><button type="button" class="btn sm" data-act="memo-done">${T.memo_done}</button></div>
+  const rk=rwKey(ta), rw=rk&&rwHtml(ta,rk,T);
+  const ctx=rw?'':memoContext(ta), ml=micLangOf(ta);if(ctx)el.classList.add('split');if(rw){el.classList.add('rw');el.dataset.mode=rw.mode}
+  el.innerHTML=rw?rw.html:`<div class="memo-bar"><button type="button" class="memo-x" data-act="memo-cancel">${T.memo_cancel}</button><b>${esc(memoLabel(ta))}</b><button type="button" class="btn sm" data-act="memo-done">${T.memo_done}</button></div>
     ${ctx?`<div class="memo-ctx"><div class="mc-body">${ctx}</div><button type="button" class="linkish mc-toggle" data-act="memo-ctx">${T.mc_hide}</button></div>`:''}
     ${SR?`<div class="memo-tools">${micBtn('memo-ta',ml)}<span class="mic-lang"><button type="button" data-act="miclang" data-l="ja-JP" aria-pressed="${ml==='ja-JP'}">日本語</button><button type="button" data-act="miclang" data-l="en-US" aria-pressed="${ml==='en-US'}">EN</button></span></div>`:''}
     <textarea class="memo-ta" id="memo-ta" ${ta.maxLength>0?`maxlength="${ta.maxLength}"`:''} placeholder="${esc(ta.placeholder||'')}"></textarea><div class="memo-count"></div>`;
+  if(rw&&rw.mode==='en'&&!ta.classList.contains('cw-ta'))ta=document.getElementById(cwIdOf(rk));
   document.body.appendChild(el);const mt=el.querySelector('.memo-ta');mt.value=ta.value;
-  const y=scrollY;MEMO={el,ta,orig:ta.value,y};document.documentElement.classList.add('memo-open');document.body.style.top=(-y)+'px';   // 後ろのページを固定（iPhoneは overflow:hidden だけでは動いてしまう）
+  const y=scrollY;MEMO={el,ta,orig:ta.value,y,rw:rw?{key:rk,en:rw.en,mode:rw.mode}:null};document.documentElement.classList.add('memo-open');document.body.style.top=(-y)+'px';   // 後ろのページを固定（iPhoneは overflow:hidden だけでは動いてしまう）
   let ly=0, sc=null;   // 欄のスクロールが端まで行ったら、その先の動きを画面全体に伝えない（iPhoneで画面が揺れるのを防ぐ）
   el.addEventListener('touchstart',e=>{ly=e.touches[0].clientY;sc=e.target.closest('.memo-ta,.mc-body')},{passive:true});
   el.addEventListener('touchmove',e=>{const y=e.touches[0].clientY, dy=y-ly;ly=y;
@@ -1778,8 +1807,8 @@ function memoOpen(ta){if(MEMO)return;const T=I18N[lang()];
     if(sc.scrollHeight<=sc.clientHeight+1||(dy>0&&top)||(dy<0&&bot))e.preventDefault()},{passive:false});
   const fit=()=>{const vv=window.visualViewport;if(vv){el.style.transform=`translateY(${vv.offsetTop}px)`;el.style.height=vv.height+'px';el.classList.toggle('kb',vv.height<screen.height*0.72)}};MEMO.fit=fit;fit();   // 表示位置がずれたら、その場ですぐ合わせる（遅れて追いかけると揺れて見える）
   window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);
-  const cnt=()=>{el.querySelector('.memo-count').textContent=T.memo_chars.replace('{n}',mt.value.length)+(ta.maxLength>0?` / ${ta.maxLength}`:'')};cnt();
-  mt.addEventListener('input',()=>{ta.value=mt.value;ta.dispatchEvent(new Event('input',{bubbles:true}));cnt()});
+  const cnt=()=>{const t0=memoTa();el.querySelector('.memo-count').textContent=T.memo_chars.replace('{n}',mt.value.length)+(t0?.maxLength>0?` / ${t0.maxLength}`:'')};cnt();mt.addEventListener('rwcount',cnt);
+  mt.addEventListener('input',()=>{const t0=memoTa();if(t0){t0.value=mt.value;t0.dispatchEvent(new Event('input',{bubbles:true}))}cnt()});
   mt.focus();const n=mt.value.length;try{mt.setSelectionRange(n,n)}catch(e){}
 }
 function memoClose(ok){   // ok=「完了」。「閉じる」でも書いた文は残す（前は「キャンセル」で全部元に戻っていた）
@@ -2151,6 +2180,8 @@ function targetText(key){const p=(key||'').split('|');if(p[0]==='e'){const e=E(p
 function ctxTr(key,T){const x=targetText(key);if(!x||prefs(x.aid).lang!=='en'||!ST.trOk||!x.id)return '';   // 書きながら読めるよう、右の選手の文にも訳を出す
   if(x.tr)return `<div class="r-tr" style="margin-top:8px"><span class="tg">${T.r_tg}</span>${x.tr.src_hash!==hashS(x.text)?`<span class="pill warn">${T.r_tstale}</span> `:''}${esc(x.tr.body)}</div>`;
   return `<div class="r-trbar">${aiBusy('in:'+x.src+':'+x.id)?`<span class="small muted">${T.ai_working}</span>`:`<button data-act="tai" data-src="${x.src}" data-id="${x.id}" data-aid="${x.aid}">${T.r_tshow}</button>`}</div>`}
+function rtrRun(k){const ja=(document.getElementById(rjaId(k))?.value||'').trim();if(!ja){toast(t('r_ja'));return Promise.resolve()}const x=targetText(k);   // 日本語→英語（AI）。返信ページの欄と iPhone の書く画面の両方から使う
+  return aiRun('out:'+k,async()=>{const r=await ai({mode:'tr_out',aid:x?.aid||UI.rsel,ja,ctx:x?.text||''});(UI.cw||(UI.cw={}))[cwIdOf(k)]={v:r.en,prev:false};wSet(cwIdOf(k),r.en);(UI.rback||(UI.rback={}))[k]={ja:r.ja,note:r.note,en:r.en,src:ja}})}
 function rJa(aid,key,T){if(prefs(aid).lang!=='en')return '';const busy=aiBusy('out:'+key);
   return `<div class="r-lbl">${T.r_ja}</div><textarea class="inp" id="${rjaId(key)}" data-rja="${esc(key)}" rows="5" maxlength="20000">${esc(UI.rja?.[key]||'')}</textarea>
     <div class="r-tools"><button type="button" class="btn sm" data-act="rtr" data-k="${esc(key)}" ${busy?'disabled':''}>${busy?T.ai_working:T.r_toen}</button>${micBtn(rjaId(key),'ja-JP')}<span class="small muted" style="align-self:center">${T.ai_tag}</span></div>
@@ -3161,8 +3192,7 @@ document.addEventListener('click',ev=>{
   else if(a==='rtarget'){UI.rtarget=el.dataset.k;UI.rpane='write';render();if(innerWidth<900)window.scrollTo(0,0)}
   else if(a==='rpane'){UI.rpane=el.dataset.v;if(el.dataset.v==='write'&&!UI.rtarget)UI.rtarget=replyKey(pendItems(UI.rsel)[0]);render();window.scrollTo(0,0)}
   else if(a==='rolder'){UI.rdays=(UI.rdays||30)+30;render()}
-  else if(a==='rtr'){const k=el.dataset.k, ja=(document.getElementById(rjaId(k))?.value||'').trim();if(!ja)return toast(t('r_ja'));const x=targetText(k);
-    aiRun('out:'+k,async()=>{const r=await ai({mode:'tr_out',aid:x?.aid||UI.rsel,ja,ctx:x?.text||''});(UI.cw||(UI.cw={}))[cwIdOf(k)]={v:r.en,prev:false};wSet(cwIdOf(k),r.en);(UI.rback||(UI.rback={}))[k]={ja:r.ja,note:r.note,en:r.en,src:ja}})}
+  else if(a==='rtr'){rtrRun(el.dataset.k)}
   else if(a==='tsent'){const {src,id,aid}=el.dataset;aiRun('sent:'+src+':'+id,()=>trSent(aid,src,id))}
   else if(a==='tai'){const {src,id,aid}=el.dataset;aiRun('in:'+src+':'+id,()=>trIn(aid,src,id))}
   else if(MICACTS.includes(a)){if(Date.now()-MIC_PD>800)micAct(el)}   // 指で押したときは pointerdown ですでに動いている
@@ -3209,6 +3239,10 @@ document.addEventListener('click',ev=>{
     if(open)sl.dataset.y=scrollY;railFit(el.closest('.crail'),true);if(!open&&sl.dataset.y!=null)window.scrollTo({top:+sl.dataset.y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}   // 閉じたら、開く前の場所へ
   else if(a==='gym'){UI.gYm=el.dataset.v;renderKeep()}
   else if(a==='memo-done'){memoClose(true)}
+  else if(a==='rw-mode'){rwMode(el.dataset.v)}
+  else if(a==='rw-tr'){rwTr(el)}
+  else if(a==='rw-ok'){rwOk()}
+  else if(a==='rw-seen'){memoClose(true);document.querySelector('.r-write [data-act=seen]')?.click()}
   else if(a==='memo-cancel'){memoClose(false)}
   else if(a==='memo-ctx'){const c=el.closest('.memo-ctx'),hid=c.classList.toggle('hide');el.textContent=t(hid?'mc_show':'mc_hide');document.querySelector('.memo-ta')?.focus()}
   else if(a==='memo-open'){memoOpen(el)}
