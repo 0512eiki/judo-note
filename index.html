@@ -599,7 +599,7 @@ textarea.cm-paper.on{min-height:260px!important;height:260px;background:#fffef8 
 .ctrack{display:flex;gap:16px;align-items:flex-start;will-change:transform;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}.cslide{touch-action:pan-x pan-y}.crail::-webkit-scrollbar{display:none}
 .cslide{flex:0 0 100%;display:grid;gap:8px;align-content:start;min-width:0}
 .cs-day{font-size:calc(13*var(--u));font-weight:700;color:var(--dim)}
-.cs-mine{font-size:calc(13*var(--u));color:var(--dim);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.cs-mine span{display:block;font-size:calc(11*var(--u));font-weight:700;letter-spacing:.04em}
+.cs-mine{font-size:calc(13*var(--u));color:var(--dim);white-space:pre-wrap;overflow-wrap:anywhere}.cs-mtxt.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cs-mine span{display:block;font-size:calc(11*var(--u));font-weight:700;letter-spacing:.04em}
 .calcard{display:grid;gap:10px}.calhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.calhead .hnav{gap:10px}.calhead .hnav b{font-size:calc(14*var(--u));min-width:7em;text-align:center}
 .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .calgrid .cw{text-align:center;font-size:calc(11*var(--u));font-weight:700;color:var(--faint)}
@@ -1628,7 +1628,7 @@ function coachRail(aid,L){
   const i=Math.min(UI.cIdx??days.length-1,days.length-1);
   return `<div class="card crail-card"><div class="crail-head"><h2 style="margin:0">💬 ${T.cc_title}</h2><span class="small muted crail-n">${i+1} / ${days.length}</span></div>
     <div class="crail" data-n="${days.length}" data-i="${i}"><div class="ctrack">${days.map(d=>{const e=E(aid,d);return `<div class="cslide"><div class="cs-day">${fd(d,L)}</div>
-      ${e.note?`<div class="cs-mine"><span>${T.cc_mine}</span>${esc(e.note)}</div>`:''}<div class="cs-cmt"><div class="cs-txt clamp">${kpText(e.comment.text,'feedback',e.id)}</div></div><button type="button" class="linkish cs-more" data-act="cmore" hidden>${T.cc_more}</button>${kpBtn(aid,'coach','feedback',e.id,d,e.comment.text,T)}</div>`}).join('')}</div></div>
+      ${e.note?`<div class="cs-mine"><span>${T.cc_mine}</span><div class="cs-mtxt clamp">${esc(e.note)}</div></div><button type="button" class="linkish cs-more" data-act="mmore" hidden>${T.cc_more}</button>`:''}<div class="cs-cmt"><div class="cs-txt clamp">${kpText(e.comment.text,'feedback',e.id)}</div></div><button type="button" class="linkish cs-more" data-act="cmore" hidden>${T.cc_more}</button>${kpBtn(aid,'coach','feedback',e.id,d,e.comment.text,T)}</div>`}).join('')}</div></div>
     ${days.length>1?`<div class="hnav"><button type="button" data-act="cnav" data-v="-1" aria-label="${T.cc_prev}" ${i?'':'disabled'}>‹</button><span>${T.cc_swipe}</span><button type="button" data-act="cnav" data-v="1" aria-label="${T.cc_next}" ${i<days.length-1?'':'disabled'}>›</button></div>`:''}</div>`;
 }
 /* スワイプは記録タブのグラフと同じ仕組み：指についてきて、離すと必ず1日ずつ（勢いで2つ先に飛ばない） */
@@ -1641,7 +1641,7 @@ function railGo(r,i,anim=true){const n=+r.dataset.n;i=Math.max(0,Math.min(n-1,i)
   const c=r.closest('.crail-card');c.querySelector('.crail-n').textContent=`${i+1} / ${n}`;const b=c.querySelectorAll('[data-act=cnav]');if(b.length){b[0].disabled=!i;b[1].disabled=i>=n-1}}
 function railFit(r,anim){railPos(r,+r.dataset.cur,anim)}
 function railsInit(){document.querySelectorAll('.crail').forEach(r=>{r.dataset.cur=r.dataset.i;
-  r.querySelectorAll('.cslide').forEach(sl=>{const c=sl.querySelector('.cs-txt'),b=sl.querySelector('.cs-more');b.hidden=!(c.scrollHeight>c.clientHeight+2)});
+  r.querySelectorAll('.cslide').forEach(sl=>[['.cs-txt','cmore'],['.cs-mtxt','mmore']].forEach(([q,a])=>{const c=sl.querySelector(q),b=sl.querySelector(`[data-act=${a}]`);if(c&&b)b.hidden=!(c.scrollHeight>c.clientHeight+2)}));   // 切れていない文にはボタンを出さない
   railGo(r,+r.dataset.i,false)})}
 let cG=null;
 document.addEventListener('pointerdown',ev=>{const r=ev.target.closest('.crail');if(!r||ev.target.closest('button'))return;cG={r,x0:ev.clientX,y0:ev.clientY,t:Date.now(),id:ev.pointerId,mode:null}});
@@ -3243,8 +3243,8 @@ document.addEventListener('click',ev=>{
   else if(a==='calday'){const d=el.dataset.v, aid=el.dataset.aid;UI.calDay=d;UI.modal={type:el.dataset.coach&&!UI.previewAs&&E(aid,d)?'day':'cal',aid,d};render()}   // 押した日の記録はポップアップで（コーチはそのままコメントも書ける）
   else if(a==='calnav'){const ym=ymShift(UI.calYm||curYm(),+el.dataset.v);UI.calYm=ym;UI.calDay=ym===curYm()?TODAY:monthDates(ym).slice(-1)[0];const c=el.closest('.calcard'),top=c.getBoundingClientRect().top;render();const nc=document.querySelector('.calcard');if(nc)window.scrollBy(0,nc.getBoundingClientRect().top-top)}
   else if(a==='entmore'){const open=UI.entOpen!==el.dataset.aid;if(open)UI.entY=scrollY;UI.entOpen=open?el.dataset.aid:null;render();if(!open&&UI.entY!=null)window.scrollTo({top:UI.entY,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}   // 閉じたら、開く前の場所へ
-  else if(a==='cmore'){const sl=el.closest('.cslide'),c=sl.querySelector('.cs-txt'),open=c.classList.toggle('clamp')===false;el.textContent=t(open?'cc_less':'cc_more');
-    if(open)sl.dataset.y=scrollY;railFit(el.closest('.crail'),true);if(!open&&sl.dataset.y!=null)window.scrollTo({top:+sl.dataset.y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}   // 閉じたら、開く前の場所へ
+  else if(a==='cmore'||a==='mmore'){const sl=el.closest('.cslide'),c=sl.querySelector(a==='cmore'?'.cs-txt':'.cs-mtxt'),open=c.classList.toggle('clamp')===false;el.textContent=t(open?'cc_less':'cc_more');
+    if(open)sl.dataset[a]=scrollY;railFit(el.closest('.crail'),true);if(!open&&sl.dataset[a]!=null)window.scrollTo({top:+sl.dataset[a],behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}   // 閉じたら、開く前の場所へ
   else if(a==='gym'){UI.gYm=el.dataset.v;renderKeep()}
   else if(a==='memo-done'){memoClose(true)}
   else if(a==='rw-mode'){rwMode(el.dataset.v)}
