@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>書きかけ一覧 / Unsent drafts</title>
+<style>
+  body{font:16px/1.6 -apple-system,system-ui,sans-serif;margin:0;padding:16px 16px 60px;background:#f6f7fb;color:#1c2333;max-width:760px;margin:auto}
+  h1{font-size:20px;margin:8px 0 4px}
+  .muted{color:#6b7385;font-size:14px}
+  .top{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  a.btn,button{font:inherit;font-size:15px;padding:8px 14px;border-radius:10px;border:1px solid #c9cfdc;background:#fff;color:#1c2333;text-decoration:none;cursor:pointer}
+  button.main{background:#3552d4;color:#fff;border-color:#3552d4}
+  .card{background:#fff;border:1px solid #e1e5ee;border-radius:14px;padding:12px 14px;margin:12px 0}
+  .head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+  .tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eef1fb;color:#3552d4}
+  .tag.ja{background:#fff1e6;color:#b4570b}
+  .txt{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;user-select:text;-webkit-user-select:text}
+  .key{font-size:12px;color:#9aa1b1;word-break:break-all}
+  .ok{color:#1d8a4a;font-size:14px;margin-left:6px}
+  details{margin-top:6px}
+  @media (prefers-color-scheme:dark){body{background:#12151c;color:#e7eaf2}.card{background:#1b1f29;border-color:#2b3140}a.btn,button{background:#1b1f29;color:#e7eaf2;border-color:#3a4153}.tag{background:#232a3d}.tag.ja{background:#3a2a1c}}
+</style></head>
+<body>
+<h1>📝 書きかけ一覧 <span class="muted">/ Unsent drafts</span></h1>
+<div class="muted">この端末に残っている、まだ送っていない文です。見るだけ・コピーするだけで、消えません。<br>Text still saved on this device. Read and copy only — nothing is deleted.</div>
+<div class="top"><a class="btn" href="./">← 柔道ノートに戻る / Back</a><button class="main" id="all">全部コピー / Copy all</button><span id="allok" class="ok"></span></div>
+<div id="list"></div>
+<script>
+// 柔道ノートの書きかけ（localStorage の judo-w-*）を、この端末の中だけで読んでならべる。書きかえ・消すはしない
+(function(){
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const kind=id=>/^rja-/.test(id)?['ja','日本語 / Japanese']:/^rp-/.test(id)?['en','返信・コメント / Reply']:['','その他 / Other'];
+  const items=[];
+  let keys=[];try{for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i))}catch(e){}
+  keys.filter(k=>k&&k.indexOf('judo-w-')===0).forEach(k=>{
+    let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){}
+    for(const id in o){const w=o[id];const v=w&&typeof w==='object'?w.v:w;if(typeof v!=='string'||!v.trim())continue;items.push({id,v,t:w&&w.t||0,b:w&&typeof w.b==='string'?w.b:''})}
+  });
+  // 前の版の下書き（記録の書きかけ）も、文が入っていればならべる
+  keys.filter(k=>k&&/^judo-(draft|d)-/.test(k)).forEach(k=>{const s=localStorage.getItem(k)||'';if(s.trim())items.push({id:k,v:s,t:0,b:''})});
+  items.sort((a,b)=>b.t-a.t);
+  const fmt=t=>t?new Date(t).toLocaleString([], {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  const list=document.getElementById('list');
+  if(!items.length){list.innerHTML='<div class="card">この端末（このブラウザ）には書きかけが見つかりませんでした。<br>ホーム画面のアプリで書いた場合は、アプリの ⚙ 設定 →「📝 書きかけ一覧」から開いてください（Safari とは保存場所が別です）。<br><span class="muted">No unsent drafts on this device/browser. If you wrote in the Home Screen app, open this list from the app: ⚙ Settings → 📝 Unsent drafts.</span></div>'}
+  list.innerHTML+=items.map((x,i)=>{const [c,l]=kind(x.id);return `<div class="card"><div class="head"><span><span class="tag ${c}">${l}</span> <span class="muted">${esc(fmt(x.t))}</span></span><span><button data-i="${i}">コピー / Copy</button><span class="ok" id="ok${i}"></span></span></div><div class="txt">${esc(x.v)}</div>${x.b?`<details><summary class="muted">書く前に入っていた文 / Text before editing</summary><div class="txt muted">${esc(x.b)}</div></details>`:''}<div class="key">${esc(x.id)}</div></div>`}).join('');
+  async function copy(s,el){try{await navigator.clipboard.writeText(s)}catch(e){const ta=document.createElement('textarea');ta.value=s;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,s.length);try{document.execCommand('copy')}catch(_){}ta.remove()}if(el){el.textContent='✓ コピーしました';setTimeout(()=>el.textContent='',2500)}}
+  list.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;copy(items[i].v,document.getElementById('ok'+i))});
+  document.getElementById('all').addEventListener('click',()=>copy(items.map(x=>`【${kind(x.id)[1]}】${fmt(x.t)}\n${x.v}`).join('\n\n'),document.getElementById('allok')));
+})();
+</script>
+</body></html>

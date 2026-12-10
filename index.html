@@ -2825,6 +2825,7 @@ function settingsView(){
         <div class="small muted">${T.prof_help}</div>`:''}
       <div><button class="btn sm" type="submit">${T.prof_save}</button></div></form>`}
     <div class="opt-group"><span class="lbl">${T.lang}</span><div class="segbar">${[['ja','日本語'],['en','English']].map(([v,l])=>`<button data-act="pref" data-k="lang" data-v="${v}" aria-pressed="${p.lang===v}">${l}</button>`).join('')}</div></div>
+    ${me0.role==='coach'&&!UI.student?`<div class="opt-group"><span class="lbl">📝 ${L==='ja'?'書きかけ一覧':'Unsent drafts'}</span><div><a class="btn ghost sm" href="drafts.html">${L==='ja'?'この端末に残っている書きかけを見る':'See unsent text saved on this device'}</a></div></div>`:''}
     <div class="opt-group"><span class="lbl">${T.color}</span><div class="swatches">
       ${Object.entries(ACCENTS).map(([k,a])=>`<button class="sw" data-act="pref" data-k="accent" data-v="${k}" aria-pressed="${p.accent===k}"><i style="background:linear-gradient(135deg,${a.l},${a.g2})"></i>${a[L]}</button>`).join('')}
       <label class="sw" aria-pressed="${p.accent==='custom'}"><input type="color" id="custom-color" value="${p.custom||'#3552d4'}" aria-label="${T.custom}">${T.custom}</label>
