@@ -749,7 +749,7 @@ const I18N = {
   v_dl:'ダウンロード', v_del:'削除', v_del_q:'この動画を削除しますか？元に戻せません。', v_deleted:'削除しました', v_shrink:'動画を小さくしています… {p}%', v_up:'アップロード中… {p}%', v_prep:'準備しています…', v_keep:'終わるまで、この画面を開いたままにしてください。',
   v_done_t:'動画をアップロードしました！', v_done:['選手とコーチがいつでも見られます。','ありがとうございます。練習の振り返りに役立てます。'], v_need:'動画を選んでください', v_too_big:'この動画は大きすぎて送れませんでした（1本5GBまで）。短く切ってから、もう一度お試しください。', v_fail:'この動画は大きすぎて送れませんでした（1本5GBまで）。短く切ってから送るか、コーチに連絡してください。', v_net:'通信が切れたため、送れませんでした。電波のよい場所（Wi-Fi）で、もう一度お試しください。',
   v_too_long:'20分までの動画にしてください。', v_full:'チームの動画の保存容量がいっぱいです。コーチに古い動画を削除してもらってください。', v_usage:'チームの動画の保存容量：{u} / {t}', v_quality:'元の画質のまま保存します。ファイルが大きいので、Wi-Fi でのアップロードがおすすめです。',
-  v_new:'🎬 新しい動画が届いています（{n}本）', v_see:'見る', v_bad:'この動画を読み込めませんでした。', v_min:'{m}分{s}秒', v_by:'{n}がアップロード', v_who:'見られるのは、本人・保護者・コーチだけです。',
+  v_new:'🎬 新しい動画が届いています（{n}本）', v_see:'見る', v_bad:'この動画を読み込めませんでした。', v_min:'{m}分{s}秒', v_by:'{n}がアップロード', v_who:'選手ごとの動画は、本人・保護者・コーチだけが見られます。「👥 チーム全員」の動画は、チームの選手と保護者みんなが見られます。', v_everyone:'👥 チーム全員', v_everyone_opt:'👥 チーム全員（選手と保護者みんな）', v_all_q:'この動画は、チーム全員（選手{a}人・保護者{g}人）が見られます。アップしますか？', v_all_yes:'アップする',
   m_tab:{a:'選手',g:'保護者',i:'招待'}, m_cnt_a:'選手', m_cnt_g:'保護者', m_cnt_no:'保護者がまだ', m_joined:'登録 {d}', m_last:'最後の記録 {d}', m_never:'まだ記録なし',
   m_g_none:'保護者 未登録', m_kids:'お子さん', m_push_on:'🔔 通知オン', m_push_off:'🔕 通知オフ', m_remind:'お知らせ {h}', m_manage:'管理する', m_close:'閉じる', m_no_g:'まだ保護者は登録していません。「選手」タブの各選手の「管理する」から、保護者用の招待コードを作れます。',
   m_push_help:'通知オフの人には、スマホで通知をオンにするよう伝えてください。',
@@ -901,7 +901,7 @@ const I18N = {
   v_dl:'Download', v_del:'Delete', v_del_q:'Delete this video? This can’t be undone.', v_deleted:'Deleted', v_shrink:'Making the video smaller… {p}%', v_up:'Uploading… {p}%', v_prep:'Getting ready…', v_keep:'Keep this screen open until it finishes.',
   v_done_t:'Video uploaded!', v_done:['The athlete and coach can watch it anytime.','Thank you — this helps with practice reviews.'], v_need:'Choose a video first', v_too_big:'This video is too large to send (5 GB max). Trim it and try again.', v_fail:'This video is too large to send (5 GB max). Trim it, or contact the coach.', v_net:'The connection dropped, so the video wasn’t sent. Please try again on Wi-Fi.',
   v_too_long:'Please use a video of 20 minutes or less.', v_full:'The team’s video storage is full. Ask the coach to delete older videos.', v_usage:'Team video storage: {u} / {t}', v_quality:'Videos are saved in original quality. Files are large, so Wi-Fi is best.',
-  v_new:'🎬 New video ({n})', v_see:'Watch', v_bad:'This video couldn’t be read.', v_min:'{m}:{s}', v_by:'Uploaded by {n}', v_who:'Only the athlete, their parents and the coach can see these.',
+  v_new:'🎬 New video ({n})', v_see:'Watch', v_bad:'This video couldn’t be read.', v_min:'{m}:{s}', v_by:'Uploaded by {n}', v_who:'Videos for one athlete: only that athlete, their parents and the coach can see them. 👥 Everyone videos: all athletes and parents on the team can see them.', v_everyone:'👥 Everyone', v_everyone_opt:'👥 Everyone (whole team)', v_all_q:'Everyone on the team ({a} athletes, {g} parents) will be able to see this video. Upload it?', v_all_yes:'Upload',
   m_tab:{a:'Athletes',g:'Parents',i:'Invites'}, m_cnt_a:'Athletes', m_cnt_g:'Parents', m_cnt_no:'No parent yet', m_joined:'Joined {d}', m_last:'Last entry {d}', m_never:'No entries yet',
   m_g_none:'No parent yet', m_kids:'Child', m_push_on:'🔔 Notifications on', m_push_off:'🔕 Notifications off', m_remind:'Reminder {h}', m_manage:'Manage', m_close:'Close', m_no_g:'No parents have signed up yet. Open “Manage” for an athlete in the Athletes tab to create a parent invite code.',
   m_push_help:'Ask anyone with notifications off to turn them on on their phone.',
@@ -1608,7 +1608,7 @@ function pushNag(){
 function athleteView(){
   const L=lang(), m=me(), myQ=ST.threads.filter(th=>th.aid===m.id);
   const newReplies=myQ.filter(th=>th.replies.length&&th.replies[th.replies.length-1].from==='coach'&&th.date>=addDays(TODAY,-7)).length;
-  const newV=(ST.videos||[]).filter(v=>v.athlete_id===m.id&&v.uploaded_by!==m.id&&v.created_at>=new Date(Date.now()-7*864e5).toISOString()).length;
+  const newV=(ST.videos||[]).filter(v=>(v.athlete_id===m.id||v.everyone)&&v.uploaded_by!==m.id&&v.created_at>=new Date(Date.now()-7*864e5).toISOString()).length;
   if(UI.view==='key'&&ST.kpOk&&!UI.previewAs)kpMark('visit');   // タブを開いたら NEW の印を消す
   const tabs=[['today',t('t_today')],['log',t('t_log')],['x',t('t_x')],['q',t('t_q'),newReplies||0],['v',t('t_videos'),UI.view==='v'?0:newV],['note',t('t_note')],...(ST.kpOk?[['key',t('t_key')+(kpSeen('visit')?'':` <span class="kn-new">${t('kn_new')}</span>`)]]:[])];
   if(ST.kpOk&&!UI.previewAs&&!UI.student&&!UI.modal&&kpIntroDue()){kpIntroMark();UI.modal={type:'kpnew'}}   // 使い方のお知らせ：1日1回、3日分（11/24 本人）
@@ -1661,7 +1661,7 @@ function athToday(){
   const lvl=e.pain[0]?.level||1, att=E(m.id,day)?attOf(e):'present';
   return `<div class="stack">
   <div class="hello"><div class="sub">${fd(day,L)}${m.cls?' · '+esc(m.cls):''}</div><h1>${T.hello.replace('{n}',esc(m.name.split(' ')[L==='ja'?1:0]||m.name))}<br><span class="grad-text">${isY?T.yday_q:T.today_q}</span></h1></div>
-  ${(()=>{const n=(ST.videos||[]).filter(v=>v.athlete_id===m.id&&v.uploaded_by!==m.id&&v.created_at>=new Date(Date.now()-7*864e5).toISOString()).length;return n?`<div class="card row" style="justify-content:space-between"><span>${esc(T.v_new.replace('{n}',n))}</span><button class="btn sm" data-act="view" data-v="v">${T.v_see}</button></div>`:''})()}
+  ${(()=>{const n=(ST.videos||[]).filter(v=>(v.athlete_id===m.id||v.everyone)&&v.uploaded_by!==m.id&&v.created_at>=new Date(Date.now()-7*864e5).toISOString()).length;return n?`<div class="card row" style="justify-content:space-between"><span>${esc(T.v_new.replace('{n}',n))}</span><button class="btn sm" data-act="view" data-v="v">${T.v_see}</button></div>`:''})()}
   ${reactBanner(m.id,L)}
   ${streakCard(m.id,L,false)}
   ${needY?`<div class="card row" style="justify-content:space-between"><span class="small">📝 ${esc(T.yday_nudge.replace('{d}',fd(Y,L)))}</span><button class="btn sm" data-act="eday" data-v="${Y}">${T.yday_btn}</button></div>`:''}
@@ -1878,7 +1878,7 @@ function wRestore(){if(!UI.session||UI.previewAs)return;const o=wLoad(), now=Dat
   ['f-note','f-ask'].forEach(id=>{if(o[id]){const k=id+'@'+localDay(new Date(o[id].t));if(!o[k])o[k]=o[id];delete o[id];ch=true}});   // 11/10 の版で日ごとに分けずに残した書きかけは、書いた日の分に移す
   for(const id in o){const m=/^(?:rp|c|mc)-(.+)-(\d{4}-\d{2}-\d{2})$/.exec(id)||/^(?:rp|r)-(.+)$/.exec(id);if(!m)continue;   // 12/9 より前の版で欄ごとに残した書きかけは、記録・質問ごとの箱に移す
     const k=m[2]?'cmt@'+m[1]+'@'+m[2]:'rep@'+m[1];if(!o[k]||o[k].t<o[id].t)o[k]=o[id];delete o[id];ch=true}
-  document.querySelectorAll('#app form textarea[id], #app textarea[data-rja]').forEach(ta=>{const id=wId(ta), w=o[id];if(!w||wSkip(ta)||ta.value===w.v)return;
+  document.querySelectorAll('#app form textarea[id], #app form input#v-name, #app textarea[data-rja]').forEach(ta=>{const id=wId(ta), w=o[id];if(!w||wSkip(ta)||ta.value===w.v)return;
     if(wBase(ta)===w.v){delete o[id];ch=true;return}   // もう保存されている
     if(wBase(ta)!==w.b)return;   // ほかの端末で書きかえられている：上書きしない
     ta.value=w.v;n++;if(!UI.wFirst)UI.wFirst=ta;
@@ -1911,10 +1911,11 @@ function navRestore(){   // 起動のときだけ。3時間以内か同じ日な
   NAV_KEYS.forEach(k=>{if(k in o)UI[k]=o[k]});
   if(role==='guardian')UI.pAid=subject();
   return o.y||0}
-function wFlush(){const a=document.activeElement;if(a?.tagName==='TEXTAREA'){if(a.id==='memo-ta'&&MEMO){const ta=MEMO.ta.isConnected?MEMO.ta:document.getElementById(MEMO.ta.id);if(ta){ta.value=a.value;wKeep(ta)}}else wKeep(a)}navSave()}   // 裏に回る・閉じる前に、もう一度残す
+function wFlush(){const a=document.activeElement;if(a?.tagName==='TEXTAREA'||a?.id==='v-name'){if(a.id==='memo-ta'&&MEMO){const ta=MEMO.ta.isConnected?MEMO.ta:document.getElementById(MEMO.ta.id);if(ta){ta.value=a.value;wKeep(ta)}}else wKeep(a)}navSave()}   // 裏に回る・閉じる前に、もう一度残す
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')wFlush()});
 addEventListener('pagehide',wFlush);
-document.addEventListener('input',ev=>{if(ev.target.tagName==='TEXTAREA')wKeep(ev.target)});
+document.addEventListener('input',ev=>{if(ev.target.tagName==='TEXTAREA'||ev.target.id==='v-name')wKeep(ev.target)});   // 動画のタイトルも書きかけを残す
+document.addEventListener('change',ev=>{if(ev.target.id==='v-aid')UI.vAid=ev.target.value});   // 「誰の動画か」も画面を作り直しても残す
 function bubble(m,cls,by,T,ro,extra=''){
   const mine=m.id&&m.author===UI.session&&!ro&&!UI.previewAs;
   if(mine&&UI.msgEdit===m.id)return `<form class="bubble ${cls} stack" data-form="editmsg" data-id="${m.id}" style="gap:6px"><textarea class="inp cw-ta has" name="body" id="em-${m.id}" maxlength="20000">${esc(m.text)}</textarea><div class="row cw-bar"><button class="btn sm" type="submit">${T.ed_save}</button><button class="btn ghost sm cw-far" type="button" data-act="msgedit" data-id="">${T.cancel}</button></div></form>`;
@@ -2566,7 +2567,7 @@ function vConfirm(plan){   // 容量を空けるために消す動画を見せ�
 }
 function vProg(phase,p){UI.vup={phase,p};const el=document.getElementById('v-prog');if(!el)return;const T=I18N[lang()];
   el.hidden=false;el.querySelector('.vp-t').textContent=phase==='prep'?T.v_prep:(phase==='shrink'?T.v_shrink:T.v_up).replace('{p}',Math.round(p*100));el.querySelector('.vp-bar i').style.width=Math.round((phase==='up'?(UI.vShr?.5+p*.5:p):phase==='shrink'?p*.5:0)*100)+'%'}   // 小さくしたときだけ、バーの前半が「小さくする」
-async function uploadVideo(aid,file,day,title,note=''){
+async function uploadVideo(aid,file,day,title,note='',everyone=false){
   let lock=null;try{lock=await navigator.wakeLock?.request('screen')}catch(e){}   // 画面が消えると止まるので、終わるまで点けておく
   try{
     vProg('prep',0);UI.vShr=false;
@@ -2594,12 +2595,22 @@ async function uploadVideo(aid,file,day,title,note=''){
     vProg('up',0);
     await tusUpload(path,out,otype,p=>vProg('up',p));
     let tpath=null;if(thumb){try{await xhrUpload(`${aid}/${id}.jpg`,thumb);tpath=`${aid}/${id}.jpg`}catch(e){}}
-    const {data:row,error}=await sb.from('videos').insert({athlete_id:aid,day,title,note,path,thumb:tpath,bytes:out.size,duration:dur}).select().single();
+    const {data:row,error}=await sb.from('videos').insert({athlete_id:aid,day,title,note,path,thumb:tpath,bytes:out.size,duration:dur,everyone}).select().single();
     if(error){await sb.storage.from('videos').remove([path,tpath].filter(Boolean));throw error}
     ST.videos=[row,...(ST.videos||[])];
     try{const dm=await sb.rpc('video_doomed');ST.vdoom=new Set((dm.data||[]).map(r=>typeof r==='string'?r:Object.values(r)[0]))}catch(e){}
   }finally{UI.vup=null;const pg=document.getElementById('v-prog');if(pg)pg.hidden=true;UI.vShr=false;document.querySelectorAll('.vform button,.vform input').forEach(x=>x.disabled=false);try{lock&&lock.release()}catch(e){}}
 }
+function vSend(f,fdt,aid,file,everyone){const day=fdt.get('day')||TODAY,title=(fdt.get('title')||'').trim(),note=(fdt.get('note')||'').trim();f.querySelectorAll('button,input').forEach(x=>x.disabled=true);
+  UI.vFreed=0;run(async()=>{await uploadVideo(aid,file,day,title,note,everyone);UI.vAid=null},()=>({title:t('v_done_t'),msg:pick1(t('v_done')),sub:UI.vFreed?t('v_freed').replace('{n}',UI.vFreed):''}))}
+// 「チーム全員」に送る前の確認（選手◯人・保護者◯人が見られる）。アップするなら true
+function vAskAll(){return new Promise(res=>{const T=I18N[lang()], ly=document.getElementById('ovlayer'), ov=document.createElement('div');
+  const a=ATH.length, g=ACCOUNTS.filter(x=>x.role==='guardian'&&!x.demo).length;
+  ov.className='scrim ask noprint';ov.innerHTML=`<div class="sheet-ui dialog w-ask" role="alertdialog" aria-modal="true"><p>${esc(T.v_all_q.replace('{a}',a).replace('{g}',g))}</p><div class="stack" style="gap:6px"><button class="btn" type="button" data-k="1">${esc(T.v_all_yes)}</button><button class="btn ghost" type="button" data-k="0">${esc(T.cancel)}</button></div></div>`;
+  const done=v=>{document.removeEventListener('keydown',key,true);if(noMotion())ov.remove();else{ov.classList.add('closing');setTimeout(()=>ov.remove(),280)}ovSync();res(v)};
+  const key=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}};
+  ov.addEventListener('click',e=>{e.stopPropagation();if(ov.classList.contains('closing'))return;const b=e.target.closest('[data-k]');if(b)done(b.dataset.k==='1');else if(!e.target.closest('.dialog'))done(false)});
+  document.addEventListener('keydown',key,true);ly.append(ov);ovSync();ov.querySelector('[data-k="1"]').focus({preventScroll:true})})}
 async function deleteVideo(id){const v=(ST.videos||[]).find(x=>x.id===id);if(!v)return;
   must(await sb.from('videos').delete().eq('id',id));await sb.storage.from('videos').remove([v.path,v.thumb].filter(Boolean));ST.videos=ST.videos.filter(x=>x.id!==id)}
 const VURL={};   // 期限つきのリンク（1時間）をしばらく使い回す
@@ -2610,10 +2621,10 @@ async function hydrateVideos(){const els=[...document.querySelectorAll('[data-vs
   const urls=await vSigned(els.map(e=>e.dataset.vsrc));els.forEach((e,i)=>{if(urls[i])e.src=urls[i]})}
 const fmtDur=(s,T)=>{s=Math.round(s||0);return T.v_min.replace('{m}',Math.floor(s/60)).replace('{s}',pad(s%60))};
 function videosCard(aid,L,canUpload){
-  const T=I18N[L], team=aid==null, fa=team?UI.vFilter||'':aid, vs=(ST.videos||[]).filter(v=>team?(!fa||v.athlete_id===fa):v.athlete_id===aid).slice().sort((x,y)=>y.created_at.localeCompare(x.created_at)), isCoach=acct(UI.session)?.role==='coach'&&!UI.previewAs;
+  const T=I18N[L], team=aid==null, fa=team?UI.vFilter||'':aid, vs=(ST.videos||[]).filter(v=>team?(!fa||(fa==='__all'?v.everyone:!v.everyone&&v.athlete_id===fa)):v.athlete_id===aid||v.everyone).slice().sort((x,y)=>y.created_at.localeCompare(x.created_at)), isCoach=acct(UI.session)?.role==='coach'&&!UI.previewAs;
   const busy=!!UI.vup;
   const form=canUpload&&!UI.previewAs?`<form class="stack vform" data-form="video" data-aid="${team?'':aid}">
-    ${team?`<div class="field"><label for="v-aid">${T.v_for}</label><select class="inp" id="v-aid" name="aid" required><option value="">${T.v_pick}</option>${ATH.map(a=>`<option value="${a.id}" ${fa===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>`:''}
+    ${team?`<div class="field"><label for="v-aid">${T.v_for}</label><select class="inp" id="v-aid" name="aid" required><option value="">${T.v_pick}</option><option value="__all" ${(UI.vAid??fa)==='__all'?'selected':''}>${T.v_everyone_opt}</option>${ATH.map(a=>`<option value="${a.id}" ${(UI.vAid??fa)===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>`:''}
     <div class="field"><label for="v-file" class="lbl">${T.v_file}</label><input class="inp" id="v-file" name="file" type="file" accept="video/*" ${busy?'disabled':''}></div>
     <div class="xmeta"><div class="field"><label for="v-day">${T.v_day}</label><input class="inp" id="v-day" name="day" type="date" max="${TODAY}" value="${TODAY}"></div>
       <div class="field"><label for="v-name">${T.v_name.replace(/（.*|\(.*/,'')}</label><input class="inp" id="v-name" name="title" maxlength="100" placeholder="${esc(T.v_name)}"></div></div>
@@ -2625,13 +2636,13 @@ function videosCard(aid,L,canUpload){
       return `<div class="vitem">
         ${playing?`<video class="vplayer" controls playsinline preload="metadata" data-vsrc="${esc(v.path)}"></video>`
           :`<button class="vthumb" data-act="vplay" data-id="${v.id}" aria-label="${esc(T.v_see)}">${v.thumb?`<img alt="" data-vsrc="${esc(v.thumb)}">`:''}<span class="vplay">▶</span>${v.duration?`<span class="vdur">${fmtDur(v.duration,T)}</span>`:''}</button>`}
-        <div class="vmeta">${team?`<span class="pill acc" style="justify-self:start">${esc(acct(v.athlete_id)?.name||'')}</span>`:''}${UI.vEdit===v.id?`<form class="stack" data-form="vedit" data-id="${v.id}" style="gap:6px"><input class="inp" id="ve-t-${v.id}" name="title" maxlength="100" value="${esc(v.title||'')}" placeholder="${esc(T.v_name)}"><textarea class="inp" id="ve-n-${v.id}" name="note" maxlength="20000" placeholder="${esc(T.v_note_ph)}">${esc(v.note||'')}</textarea><div class="row"><button class="btn sm" type="submit">${T.v_save}</button><button class="btn ghost sm" type="button" data-act="vedit" data-id="">${T.cancel}</button></div></form>`
+        <div class="vmeta">${v.everyone?`<span class="pill acc" style="justify-self:start">${T.v_everyone}</span>`:team?`<span class="pill acc" style="justify-self:start">${esc(acct(v.athlete_id)?.name||'')}</span>`:''}${UI.vEdit===v.id?`<form class="stack" data-form="vedit" data-id="${v.id}" style="gap:6px"><input class="inp" id="ve-t-${v.id}" name="title" maxlength="100" value="${esc(v.title||'')}" placeholder="${esc(T.v_name)}"><textarea class="inp" id="ve-n-${v.id}" name="note" maxlength="20000" placeholder="${esc(T.v_note_ph)}">${esc(v.note||'')}</textarea><div class="row"><button class="btn sm" type="submit">${T.v_save}</button><button class="btn ghost sm" type="button" data-act="vedit" data-id="">${T.cancel}</button></div></form>`
           :`<b>${esc(v.title||fd(v.day,L))}</b>${v.note?`<div class="vnote cs-txt clamp">${esc(v.note)}</div><button type="button" class="linkish cs-more" data-act="vnmore" hidden>${T.cc_more}</button>`:''}`}${ST.vdoom?.has(v.id)?`<div><span class="pill warn" title="${esc(T.v_soon_help)}">${T.v_soon}</span><div class="small muted">${T.v_soon_help}</div></div>`:''}<div class="small muted">${fd(v.day,L)}${up?' · '+esc(T.v_by.replace('{n}',up.name)):''} · ${mb(v.bytes)}</div>
           <div class="row" style="gap:12px">${playing?'':`<button class="linkish" data-act="vplay" data-id="${v.id}">▶ ${T.v_see}</button>`}<button class="linkish" data-act="vdl" data-id="${v.id}">⬇ ${T.v_dl}</button>${(mine||isCoach)&&!UI.previewAs&&UI.vEdit!==v.id?`<button class="linkish" data-act="vedit" data-id="${v.id}">✏️ ${T.v_edit}</button>`:''}
           ${(mine||isCoach)&&!UI.previewAs?(UI.confirmRemove==='v'+v.id?`<span class="small" style="color:var(--bad)">${T.v_del_q}</span><button class="btn sm danger-btn" data-act="vdel" data-id="${v.id}">${T.remove_yes}</button><button class="btn ghost sm" data-act="remove-cancel">${T.close}</button>`:`<button class="linkish danger" data-act="remove-ask" data-id="v${v.id}">${T.v_del}</button>`):''}</div></div></div>`}).join('')}</div>`
     :`<div class="small muted">${canUpload?T.v_none:T.v_none_ro}</div>`;
   const used=(ST.videos||[]).reduce((a,v)=>a+(+v.bytes||0),0);
-  const chips=team&&ATH.length>1?`<div class="chips" style="margin-bottom:12px">${[['',T.v_all],...ATH.map(a=>[a.id,a.name])].map(([id,n])=>`<button type="button" class="xchip ${fa===id?'on':''}" data-act="vfilter" data-id="${id}" aria-pressed="${fa===id}">${esc(n)}</button>`).join('')}</div>`:'';
+  const chips=team&&ATH.length>1?`<div class="chips" style="margin-bottom:12px">${[['',T.v_all],...((ST.videos||[]).some(v=>v.everyone)?[['__all',T.v_everyone]]:[]),...ATH.map(a=>[a.id,a.name])].map(([id,n])=>`<button type="button" class="xchip ${fa===id?'on':''}" data-act="vfilter" data-id="${id}" aria-pressed="${fa===id}">${esc(n)}</button>`).join('')}</div>`:'';
   return `<div class="card vcard"><h2>🎬 ${T.v_title}</h2><div class="small muted" style="margin:-6px 0 10px">${team?T.v_team_help+' ':''}${T.v_who}${isCoach?' · '+T.v_usage.replace('{u}',mb(used)).replace('{t}',mb(V_TOTAL)):''}</div>${isCoach&&used>=V_TOTAL*.8?`<div class="small" style="color:var(--warn);margin:-4px 0 10px">${T.v_near}</div>`:''}${form?`<details class="vadd" ${vs.length?'':'open'} ${busy?'open':''}><summary class="btn ghost sm">＋ ${T.v_add}</summary>${form}</details>`:''}${chips}${list}</div>`;
 }
 
@@ -3444,7 +3455,7 @@ document.addEventListener('submit',ev=>{
     const aid=f.dataset.form==='comment'?f.dataset.aid:ST.threads.find(x=>x.id===f.dataset.id)?.aid, v=(fdt.get(f.dataset.form==='comment'?'c':'r')||'').trim();
     if(v&&aid&&prefs(aid).lang==='en'&&ST.trOk){micStop();sendConfirm(aid,v).then(ok=>{if(!ok||!f.isConnected)return;f.dataset.ok='1';f.requestSubmit();delete f.dataset.ok});return}}
   micStop();
-  UI.cwSending=f.dataset.cw||null; UI.wSending=[...f.querySelectorAll('textarea[id]')].map(wId);   // 送れたら、この欄の書きかけも消す
+  UI.cwSending=f.dataset.cw||null; UI.wSending=[...f.querySelectorAll('textarea[id],input#v-name')].map(wId);   // 送れたら、この欄の書きかけも消す
   if(f.closest('.r-write')&&(f.dataset.form==='comment'||f.dataset.form==='reply')){const k=f.dataset.form==='comment'?`e|${f.dataset.aid}|${f.dataset.d}`:`q|${f.dataset.id}`;UI.wSending.push(rjaId(k));UI.rjaSending=k}   // 返信ページの「日本語で書く」も
     // 送れたときだけ下書きを消す（電波が悪くて失敗しても文章は残る）
   if(f.dataset.form==='aiask'){const aid=f.dataset.aid, q=(fdt.get('q')||'').trim();if(!q)return;const log=((UI.aichat||(UI.aichat={}))[aid]||(UI.aichat[aid]=[]));log.push({role:'user',content:q});if(UI.aiq)delete UI.aiq[aid];wDrop(UI.wSending);UI.wSending=UI.cwSending=null;f.querySelector('textarea').value='';
@@ -3460,9 +3471,10 @@ document.addEventListener('submit',ev=>{
   if(f.dataset.form==='extra'){const d=xFormData(f), id=f.dataset.id||null;if(!d.items.length){toast(t('x_need'));UI.pressed=null;f.querySelector('[name=xn]')?.focus();return}
     run(async()=>{await saveExtra(d,id);UI.xEdit=null;UI.xDraft=null;UI.xDay=d.day;window.scrollTo(0,0)},()=>id?t('ed_done'):{title:t('ch_x_t'),msg:pick1(t('ch_x')),sub:d.items.map(i=>i.n).join(t('x_sep')),actions:[[t('done_log'),'donego','log']]})}
   if(f.dataset.form==='video'){const file=f.querySelector('[name=file]').files?.[0];if(!file){toast(t('v_need'));UI.pressed=null;return}
-    const aid=f.dataset.aid||fdt.get('aid');if(!aid){toast(t('v_pick'));UI.pressed=null;return}
-    const _a=aid,day=fdt.get('day')||TODAY,title=(fdt.get('title')||'').trim(),note=(fdt.get('note')||'').trim();f.querySelectorAll('button,input').forEach(x=>x.disabled=true);
-    UI.vFreed=0;run(()=>uploadVideo(aid,file,day,title,note),()=>({title:t('v_done_t'),msg:pick1(t('v_done')),sub:UI.vFreed?t('v_freed').replace('{n}',UI.vFreed):''}));return}
+    let aid=f.dataset.aid||fdt.get('aid');if(!aid){toast(t('v_pick'));UI.pressed=null;return}
+    const everyone=aid==='__all';if(everyone){aid=UI.session;const btn=UI.pressed, ws=UI.wSending;UI.pressed=null;UI.wSending=null;   // チーム全員：送る前に、だれが見られるかを確かめる
+      vAskAll().then(ok=>{if(!ok)return;UI.pressed=btn;UI.wSending=ws;vSend(f,fdt,aid,file,true)});return}
+    vSend(f,fdt,aid,file,false);return}
   if(f.dataset.form==='profile'){const name=(fdt.get('name')||'').trim();if(!name){toast(t('prof_need'));UI.pressed=null;return}
     const row={display_name:name};if(acct(UI.session).role==='athlete'){row.weight_class=(fdt.get('wclass')||'').trim();row.weight_limit=wKg(fdt.get('wlimit'))}
     run(async()=>{must(await sb.from('profiles').update(row).eq('id',UI.session));await loadAll()},t('prof_saved'));return}
