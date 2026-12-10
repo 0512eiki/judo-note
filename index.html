@@ -1878,10 +1878,11 @@ function wRestore(){if(!UI.session||UI.previewAs)return;const o=wLoad(), now=Dat
   ['f-note','f-ask'].forEach(id=>{if(o[id]){const k=id+'@'+localDay(new Date(o[id].t));if(!o[k])o[k]=o[id];delete o[id];ch=true}});   // 11/10 の版で日ごとに分けずに残した書きかけは、書いた日の分に移す
   for(const id in o){const m=/^(?:rp|c|mc)-(.+)-(\d{4}-\d{2}-\d{2})$/.exec(id)||/^(?:rp|r)-(.+)$/.exec(id);if(!m)continue;   // 12/9 より前の版で欄ごとに残した書きかけは、記録・質問ごとの箱に移す
     const k=m[2]?'cmt@'+m[1]+'@'+m[2]:'rep@'+m[1];if(!o[k]||o[k].t<o[id].t)o[k]=o[id];delete o[id];ch=true}
-  document.querySelectorAll('#app form textarea[id], #app form input#v-name, #app textarea[data-rja]').forEach(ta=>{const id=wId(ta), w=o[id];if(!w||wSkip(ta)||ta.value===w.v)return;
+  document.querySelectorAll('#app form textarea[id], #app form :is(#v-name,#v-day,#v-aid), #app textarea[data-rja]').forEach(ta=>{const id=wId(ta), w=o[id];if(!w||wSkip(ta)||ta.value===w.v)return;
     if(wBase(ta)===w.v){delete o[id];ch=true;return}   // もう保存されている
     if(wBase(ta)!==w.b)return;   // ほかの端末で書きかえられている：上書きしない
-    ta.value=w.v;n++;if(!UI.wFirst)UI.wFirst=ta;
+    if(ta.tagName==='SELECT'&&![...ta.options].some(o=>o.value===w.v))return;   // もういない選手は戻さない
+    ta.value=w.v;n++;if(!UI.wFirst&&ta.tagName==='TEXTAREA')UI.wFirst=ta;if(ta.id==='v-aid')UI.vAid=w.v;
     if(ta.dataset.rja)(UI.rja||(UI.rja={}))[ta.dataset.rja]=w.v;
     if(ta.classList.contains('cw-ta')){ta.classList.add('has');(UI.cw||(UI.cw={}))[ta.form.dataset.cw]={v:w.v,prev:false}}});
   if(ch)wPut(o);
@@ -1911,11 +1912,12 @@ function navRestore(){   // 起動のときだけ。3時間以内か同じ日な
   NAV_KEYS.forEach(k=>{if(k in o)UI[k]=o[k]});
   if(role==='guardian')UI.pAid=subject();
   return o.y||0}
-function wFlush(){const a=document.activeElement;if(a?.tagName==='TEXTAREA'||a?.id==='v-name'){if(a.id==='memo-ta'&&MEMO){const ta=MEMO.ta.isConnected?MEMO.ta:document.getElementById(MEMO.ta.id);if(ta){ta.value=a.value;wKeep(ta)}}else wKeep(a)}navSave()}   // 裏に回る・閉じる前に、もう一度残す
+function wFlush(){const a=document.activeElement;if(a?.tagName==='TEXTAREA'||VKEEP.includes(a?.id)){if(a.id==='memo-ta'&&MEMO){const ta=MEMO.ta.isConnected?MEMO.ta:document.getElementById(MEMO.ta.id);if(ta){ta.value=a.value;wKeep(ta)}}else wKeep(a)}navSave()}   // 裏に回る・閉じる前に、もう一度残す
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')wFlush()});
 addEventListener('pagehide',wFlush);
-document.addEventListener('input',ev=>{if(ev.target.tagName==='TEXTAREA'||ev.target.id==='v-name')wKeep(ev.target)});   // 動画のタイトルも書きかけを残す
-document.addEventListener('change',ev=>{if(ev.target.id==='v-aid')UI.vAid=ev.target.value});   // 「誰の動画か」も画面を作り直しても残す
+const VKEEP=['v-name','v-day','v-aid'];   // 動画のタイトル・撮った日・誰の動画かも、書きかけとして残す
+document.addEventListener('input',ev=>{if(ev.target.tagName==='TEXTAREA'||VKEEP.includes(ev.target.id))wKeep(ev.target)});
+document.addEventListener('change',ev=>{if(VKEEP.includes(ev.target.id))wKeep(ev.target);if(ev.target.id==='v-aid')UI.vAid=ev.target.value});   // 「誰の動画か」は画面を作り直しても残す
 function bubble(m,cls,by,T,ro,extra=''){
   const mine=m.id&&m.author===UI.session&&!ro&&!UI.previewAs;
   if(mine&&UI.msgEdit===m.id)return `<form class="bubble ${cls} stack" data-form="editmsg" data-id="${m.id}" style="gap:6px"><textarea class="inp cw-ta has" name="body" id="em-${m.id}" maxlength="20000">${esc(m.text)}</textarea><div class="row cw-bar"><button class="btn sm" type="submit">${T.ed_save}</button><button class="btn ghost sm cw-far" type="button" data-act="msgedit" data-id="">${T.cancel}</button></div></form>`;
@@ -2620,11 +2622,12 @@ async function vSigned(paths){const need=paths.filter(p=>p&&!(VURL[p]&&VURL[p].e
 async function hydrateVideos(){const els=[...document.querySelectorAll('[data-vsrc]:not([src])')];if(!els.length)return;
   const urls=await vSigned(els.map(e=>e.dataset.vsrc));els.forEach((e,i)=>{if(urls[i])e.src=urls[i]})}
 const fmtDur=(s,T)=>{s=Math.round(s||0);return T.v_min.replace('{m}',Math.floor(s/60)).replace('{s}',pad(s%60))};
+const vDraft=aid=>{const o=UI.session?wLoad():{};return ['v-name','v-note','v-day','v-aid'].some(k=>o[aid==null?k:k+'@'+aid])};   // 書きかけがあれば「＋ 動画を追加」を開いておく
 function videosCard(aid,L,canUpload){
   const T=I18N[L], team=aid==null, fa=team?UI.vFilter||'':aid, vs=(ST.videos||[]).filter(v=>team?(!fa||(fa==='__all'?v.everyone:!v.everyone&&v.athlete_id===fa)):v.athlete_id===aid||v.everyone).slice().sort((x,y)=>y.created_at.localeCompare(x.created_at)), isCoach=acct(UI.session)?.role==='coach'&&!UI.previewAs;
   const busy=!!UI.vup;
   const form=canUpload&&!UI.previewAs?`<form class="stack vform" data-form="video" data-aid="${team?'':aid}">
-    ${team?`<div class="field"><label for="v-aid">${T.v_for}</label><select class="inp" id="v-aid" name="aid" required><option value="">${T.v_pick}</option><option value="__all" ${(UI.vAid??fa)==='__all'?'selected':''}>${T.v_everyone_opt}</option>${ATH.map(a=>`<option value="${a.id}" ${(UI.vAid??fa)===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>`:''}
+    ${team?`<div class="field"><label for="v-aid">${T.v_for}</label><select class="inp" id="v-aid" name="aid" required data-b=""><option value="">${T.v_pick}</option><option value="__all" ${(UI.vAid??fa)==='__all'?'selected':''}>${T.v_everyone_opt}</option>${ATH.map(a=>`<option value="${a.id}" ${(UI.vAid??fa)===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>`:''}
     <div class="field"><label for="v-file" class="lbl">${T.v_file}</label><input class="inp" id="v-file" name="file" type="file" accept="video/*" ${busy?'disabled':''}></div>
     <div class="xmeta"><div class="field"><label for="v-day">${T.v_day}</label><input class="inp" id="v-day" name="day" type="date" max="${TODAY}" value="${TODAY}"></div>
       <div class="field"><label for="v-name">${T.v_name.replace(/（.*|\(.*/,'')}</label><input class="inp" id="v-name" name="title" maxlength="100" placeholder="${esc(T.v_name)}"></div></div>
@@ -2643,7 +2646,7 @@ function videosCard(aid,L,canUpload){
     :`<div class="small muted">${canUpload?T.v_none:T.v_none_ro}</div>`;
   const used=(ST.videos||[]).reduce((a,v)=>a+(+v.bytes||0),0);
   const chips=team&&ATH.length>1?`<div class="chips" style="margin-bottom:12px">${[['',T.v_all],...((ST.videos||[]).some(v=>v.everyone)?[['__all',T.v_everyone]]:[]),...ATH.map(a=>[a.id,a.name])].map(([id,n])=>`<button type="button" class="xchip ${fa===id?'on':''}" data-act="vfilter" data-id="${id}" aria-pressed="${fa===id}">${esc(n)}</button>`).join('')}</div>`:'';
-  return `<div class="card vcard"><h2>🎬 ${T.v_title}</h2><div class="small muted" style="margin:-6px 0 10px">${team?T.v_team_help+' ':''}${T.v_who}${isCoach?' · '+T.v_usage.replace('{u}',mb(used)).replace('{t}',mb(V_TOTAL)):''}</div>${isCoach&&used>=V_TOTAL*.8?`<div class="small" style="color:var(--warn);margin:-4px 0 10px">${T.v_near}</div>`:''}${form?`<details class="vadd" ${vs.length?'':'open'} ${busy?'open':''}><summary class="btn ghost sm">＋ ${T.v_add}</summary>${form}</details>`:''}${chips}${list}</div>`;
+  return `<div class="card vcard"><h2>🎬 ${T.v_title}</h2><div class="small muted" style="margin:-6px 0 10px">${team?T.v_team_help+' ':''}${T.v_who}${isCoach?' · '+T.v_usage.replace('{u}',mb(used)).replace('{t}',mb(V_TOTAL)):''}</div>${isCoach&&used>=V_TOTAL*.8?`<div class="small" style="color:var(--warn);margin:-4px 0 10px">${T.v_near}</div>`:''}${form?`<details class="vadd" ${vs.length&&!vDraft(aid)?'':'open'} ${busy?'open':''}><summary class="btn ghost sm">＋ ${T.v_add}</summary>${form}</details>`:''}${chips}${list}</div>`;
 }
 
 /* ---------- エクストラトレーニング（練習以外。日付を選んで、1日に何回でも） ---------- */
@@ -3455,7 +3458,7 @@ document.addEventListener('submit',ev=>{
     const aid=f.dataset.form==='comment'?f.dataset.aid:ST.threads.find(x=>x.id===f.dataset.id)?.aid, v=(fdt.get(f.dataset.form==='comment'?'c':'r')||'').trim();
     if(v&&aid&&prefs(aid).lang==='en'&&ST.trOk){micStop();sendConfirm(aid,v).then(ok=>{if(!ok||!f.isConnected)return;f.dataset.ok='1';f.requestSubmit();delete f.dataset.ok});return}}
   micStop();
-  UI.cwSending=f.dataset.cw||null; UI.wSending=[...f.querySelectorAll('textarea[id],input#v-name')].map(wId);   // 送れたら、この欄の書きかけも消す
+  UI.cwSending=f.dataset.cw||null; UI.wSending=[...f.querySelectorAll('textarea[id],#v-name,#v-day,#v-aid')].map(wId);   // 送れたら、この欄の書きかけも消す
   if(f.closest('.r-write')&&(f.dataset.form==='comment'||f.dataset.form==='reply')){const k=f.dataset.form==='comment'?`e|${f.dataset.aid}|${f.dataset.d}`:`q|${f.dataset.id}`;UI.wSending.push(rjaId(k));UI.rjaSending=k}   // 返信ページの「日本語で書く」も
     // 送れたときだけ下書きを消す（電波が悪くて失敗しても文章は残る）
   if(f.dataset.form==='aiask'){const aid=f.dataset.aid, q=(fdt.get('q')||'').trim();if(!q)return;const log=((UI.aichat||(UI.aichat={}))[aid]||(UI.aichat[aid]=[]));log.push({role:'user',content:q});if(UI.aiq)delete UI.aiq[aid];wDrop(UI.wSending);UI.wSending=UI.cwSending=null;f.querySelector('textarea').value='';
