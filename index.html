@@ -373,6 +373,7 @@ textarea.cm-paper.on{min-height:260px!important;height:260px;background:#fffef8 
 .scrim.closing{animation:ovOut .28s ease-out forwards;pointer-events:none;z-index:49}
 .scrim.closing>.sheet-ui{animation:shDown .28s cubic-bezier(.4,0,.6,1) forwards}
 .dialog p{margin:2px 0 16px;line-height:1.6}
+.w-ask .btn{width:100%;min-height:48px;font-size:calc(16*var(--u))}.w-ask .w-drop{justify-self:center;color:var(--faint);font-weight:500;padding:8px 12px;text-align:center}   /* 書きかけを捨てるか：「捨てない」を大きく、「捨てる」は小さく */
 .scrim,.sheet-ui{overscroll-behavior:contain}   /* 中を端までスクロールしても、後ろの画面に動きを伝えない */
 .modal-x{position:sticky;top:-8px;z-index:3;display:flex;justify-content:flex-end;margin:-8px -8px 6px 0;pointer-events:none}   /* 閉じるボタンは、下までスクロールしてもいつも見える */
 .modal-x .btn{pointer-events:auto;background:var(--panel-solid,var(--panel));color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -741,7 +742,7 @@ const I18N = {
   v_soon:'🗑 まもなく削除', v_soon_help:'保存容量がいっぱいに近いため、次に動画が送られたときに古い順に削除されます。残したい場合はダウンロードしてください。', v_near:'保存容量が残りわずかです。いっぱいになると、古い動画から自動で削除されます。',  v_freed:'容量を空けるため、古い動画 {n}本を削除しました。', v_auto:'チームの保存容量（約95GB）がいっぱいになると、古い動画から自動で削除されます。残したい動画はダウンロードしておいてください。',
   v_all:'全員', v_for:'誰の動画か', v_pick:'選手を選ぶ', v_team_help:'チーム全員の動画です（新しい順）。選手ごとの画面の「動画」タブでも見られます。',
   cc_title:'コーチからのコメント', cc_mine:'自分の感想', cc_prev:'前の日', cc_next:'次の日', cc_swipe:'左右にスワイプで前後の日', cal_title:'カレンダー', cal_help:'日にちを押すと、その日の記録が見られます。', cal_prev:'前の月', cal_next:'次の月', cal_none:'この日の記録はありません。', cal_run:'🏃 ランニング {t}', cal_match:'🥋 試合：{n}', cal_lg:{good:'よい',mid:'ふつう',low:'低め',abs:'欠席・休み'}, cal_marks:['💪 エクストラ','🏃 ランニング','🥋 試合','💬 コメント'],
-  cc_more:'続きを読む ▾', cc_less:'閉じる ▴', ent_more:'もっと見る（あと{n}日） ▾', memo_done:'完了', memo_cancel:'閉じる', rw_ok:'確認 ➤', rw_to_e:'{d} の記録へ', rw_to_q:'{d} の質問へ', rw_toen:'🌐 英語にする', rw_ja:'日本語で書く', rw_en:'English（届く文）', rw_needen:'先に「🌐 英語にする」を押すか、English に書いてください', w_restored:'✏️ 書きかけを戻しました', mc_note:'{n}さんの感想・{d}', mc_q:'{n}さんとのやりとり', mc_none:'感想は書かれていません。', mc_hide:'隠す ▴', mc_show:'表示 ▾', memo_chars:'{n}文字',
+  cc_more:'続きを読む ▾', cc_less:'閉じる ▴', ent_more:'もっと見る（あと{n}日） ▾', memo_done:'完了', memo_cancel:'閉じる', rw_ok:'確認 ➤', rw_to_e:'{d} の記録へ', rw_to_q:'{d} の質問へ', rw_toen:'🌐 英語にする', rw_ja:'日本語で書く', rw_en:'English（届く文）', rw_needen:'先に「🌐 英語にする」を押すか、English に書いてください', w_restored:'✏️ 書きかけを戻しました', w_ask:'書きかけの文があります。捨てますか？', w_keep:'捨てない（書きつづける）', w_drop:'捨てる', mc_note:'{n}さんの感想・{d}', mc_q:'{n}さんとのやりとり', mc_none:'感想は書かれていません。', mc_hide:'隠す ▴', mc_show:'表示 ▾', memo_chars:'{n}文字',
   prof_title:'プロフィール', prof_name:'名前（表示名）', prof_save:'プロフィールを保存', prof_saved:'プロフィールを保存しました', prof_need:'名前を入れてください', prof_help:'階級を変えると、コーチの画面や減量の目印にもすぐ反映されます。',
   v_note:'コメント（なくてもOK）', v_note_ph:'例：1回戦です。組み手の入り方を見てください', v_edit:'直す', v_save:'保存', v_saved:'保存しました',
   t_videos:'動画', v_title:'動画', v_add:'動画を追加', v_file:'動画を選ぶ', v_day:'撮った日', v_name:'タイトル（例：秋季大会 1回戦）', v_upload:'アップロード', v_none:'まだ動画はありません。練習や試合の動画を送ってみよう。', v_none_ro:'まだ動画はありません。保護者やコーチがアップロードすると、ここでいつでも見られます。',
@@ -893,7 +894,7 @@ const I18N = {
   v_soon:'🗑 Will be deleted soon', v_soon_help:'Storage is almost full, so the oldest videos are deleted when the next one is uploaded. Download it if you want to keep it.', v_near:'Video storage is almost full. When it’s full, the oldest videos are deleted automatically.', v_freed:'{n} older video(s) were deleted to make room.', v_auto:'When the team’s storage (about 95 GB) is full, the oldest videos are deleted automatically. Download any you want to keep.',
   v_all:'All', v_for:'Whose video', v_pick:'Choose an athlete', v_team_help:'All of the team’s videos, newest first. You can also find them in each athlete’s Videos tab.',
   cc_title:'From your coach', cc_mine:'Your reflection', cc_prev:'Previous day', cc_next:'Next day', cc_swipe:'Swipe for other days', cal_title:'Calendar', cal_help:'Tap a day to see what you logged.', cal_prev:'Previous month', cal_next:'Next month', cal_none:'Nothing logged on this day.', cal_run:'🏃 Run {t}', cal_match:'🥋 Match: {n}', cal_lg:{good:'Good',mid:'OK',low:'Low',abs:'Absent / off'}, cal_marks:['💪 Extra','🏃 Run','🥋 Match','💬 Comment'],
-  cc_more:'Read more ▾', cc_less:'Show less ▴', ent_more:'Show more ({n} more days) ▾', memo_done:'Done', memo_cancel:'Close', rw_ok:'Check ➤', rw_to_e:'to the {d} log', rw_to_q:'to the {d} question', rw_toen:'🌐 To English', rw_ja:'Write in Japanese', rw_en:'English (sent)', rw_needen:'Tap “Translate to English” first, or write in English', w_restored:'✏️ Restored what you were writing', mc_note:'{n}’s reflection · {d}', mc_q:'Conversation with {n}', mc_none:'No reflection written.', mc_hide:'Hide ▴', mc_show:'Show ▾', memo_chars:'{n} characters',
+  cc_more:'Read more ▾', cc_less:'Show less ▴', ent_more:'Show more ({n} more days) ▾', memo_done:'Done', memo_cancel:'Close', rw_ok:'Check ➤', rw_to_e:'to the {d} log', rw_to_q:'to the {d} question', rw_toen:'🌐 To English', rw_ja:'Write in Japanese', rw_en:'English (sent)', rw_needen:'Tap “Translate to English” first, or write in English', w_restored:'✏️ Restored what you were writing', w_ask:'You have unsent text. Discard it?', w_keep:'Keep writing', w_drop:'Discard', mc_note:'{n}’s reflection · {d}', mc_q:'Conversation with {n}', mc_none:'No reflection written.', mc_hide:'Hide ▴', mc_show:'Show ▾', memo_chars:'{n} characters',
   prof_title:'Profile', prof_name:'Name (shown to others)', prof_save:'Save profile', prof_saved:'Profile saved', prof_need:'Please enter your name', prof_help:'Changing your weight class also updates your coach’s screen and weight reminders.',
   v_note:'Comment (optional)', v_note_ph:'e.g. Round 1 — please look at how I grip', v_edit:'Edit', v_save:'Save', v_saved:'Saved',
   t_videos:'Videos', v_title:'Videos', v_add:'Add a video', v_file:'Choose a video', v_day:'Date filmed', v_name:'Title (e.g. Fall Open, round 1)', v_upload:'Upload', v_none:'No videos yet.', v_none_ro:'No videos yet. When a parent or the coach uploads one, you can watch it here anytime.',
@@ -1854,16 +1855,29 @@ document.addEventListener('focusout',ev=>{if(ev.target.classList?.contains('cw-t
 const wKey=()=>'judo-w-'+UI.session;
 const wLoad=()=>{try{return JSON.parse(localStorage.getItem(wKey())||'{}')||{}}catch(e){return {}}};
 const wPut=o=>{try{localStorage.setItem(wKey(),JSON.stringify(o))}catch(e){}};
-const wId=ta=>ta.closest('#today-form')?ta.id+'@'+(UI.eday||TODAY):ta.form?.dataset.form==='video'&&ta.form.dataset.aid?ta.id+'@'+ta.form.dataset.aid:ta.id;   // 今日の記録の欄は日ごとに、動画のコメントは子どもごとに分ける（ほかの日・ほかの子の欄に入らないように）
+const wCw=ta=>{const f=ta.classList.contains('cw-ta')&&ta.form;return !f?null:f.dataset.form==='comment'?'cmt@'+f.dataset.aid+'@'+f.dataset.d:f.dataset.form==='reply'?'rep@'+f.dataset.id:null};   // 同じ記録・同じ質問へのコメント／返信は、どの画面の欄でも同じ書きかけ（返信ページで書いて、選手の画面で続きを書ける）
+const wId=ta=>ta.closest('#today-form')?ta.id+'@'+(UI.eday||TODAY):ta.form?.dataset.form==='video'&&ta.form.dataset.aid?ta.id+'@'+ta.form.dataset.aid:wCw(ta)||ta.id;   // 今日の記録の欄は日ごとに、動画のコメントは子どもごとに分ける（ほかの日・ほかの子の欄に入らないように）
 const wSkip=ta=>!ta.id||ta.id==='memo-ta'||ta.disabled||(ta.readOnly&&!ta.dataset.memo)||!ta.closest('#app')||(!ta.closest('#app form')&&!ta.dataset.rja)||!!UI.previewAs;
 const wBase=ta=>ta.dataset.b??ta.defaultValue;   // 元の文（保存ずみの文）。書きかけで画面を作り直しても変わらない
 function wKeep(ta){if(!UI.session||wSkip(ta))return;const o=wLoad(), id=wId(ta), b=o[id]?o[id].b:wBase(ta);   // 書きはじめたときの「元」を持ち続ける
   if(ta.value===b||!ta.value.trim())delete o[id];else o[id]={v:ta.value,b,t:Date.now()};wPut(o)}
 function wSet(id,v,b=''){if(!UI.session||UI.previewAs)return;const o=wLoad();if(!v.trim()||v===b)delete o[id];else o[id]={v,b:o[id]?o[id].b:b,t:Date.now()};wPut(o)}   // 打たずに入った文（AI の英訳など）も残す
 function wDrop(ids){if(!ids?.length||!UI.session)return;const o=wLoad();ids.forEach(id=>delete o[id]);wPut(o)}
+const wDirty=f=>f?[...f.querySelectorAll('textarea, input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio])')].filter(el=>el.value.trim()&&el.value!==(el.tagName==='TEXTAREA'?wBase(el):el.defaultValue)):[];   // 元の文と違う、空でない書きかけ
+function wDiscard(f){wDrop([...f.querySelectorAll('textarea[id]')].map(wId));if(UI.cw&&f.dataset.cw)delete UI.cw[f.dataset.cw]}
+// 「キャンセル」で書きかけを閉じるときの確認。「捨てない」を大きく先に。捨てるなら true
+function wAsk(){return new Promise(res=>{const T=I18N[lang()], ly=document.getElementById('ovlayer'), ov=document.createElement('div');
+  ov.className='scrim ask noprint';ov.innerHTML=`<div class="sheet-ui dialog w-ask" role="alertdialog" aria-modal="true"><p>${esc(T.w_ask)}</p><div class="stack" style="gap:6px"><button class="btn" type="button" data-k="0">${esc(T.w_keep)}</button><button class="linkish w-drop" type="button" data-k="1">${esc(T.w_drop)}</button></div></div>`;
+  const done=v=>{document.removeEventListener('keydown',key,true);if(noMotion())ov.remove();else{ov.classList.add('closing');setTimeout(()=>ov.remove(),280)}ovSync();res(v)};
+  const key=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}};
+  ov.addEventListener('click',e=>{e.stopPropagation();if(ov.classList.contains('closing'))return;const b=e.target.closest('[data-k]');if(b)done(b.dataset.k==='1');else if(!e.target.closest('.dialog'))done(false)});   // 外を押したら「捨てない」
+  document.addEventListener('keydown',key,true);ly.append(ov);ovSync();ov.querySelector('[data-k="0"]').focus({preventScroll:true})})}
+const WCANCEL={cmtedit:'k',msgedit:'id',cmedit:'id',vedit:'id',hbedit:'id'};   // コーチが直す欄を閉じる「キャンセル」（空の値のとき）
 function wRestore(){if(!UI.session||UI.previewAs)return;const o=wLoad(), now=Date.now();let n=0, ch=false;
   for(const id in o)if(!o[id]||now-o[id].t>7*864e5){delete o[id];ch=true}   // 1週間たった書きかけは消す
   ['f-note','f-ask'].forEach(id=>{if(o[id]){const k=id+'@'+localDay(new Date(o[id].t));if(!o[k])o[k]=o[id];delete o[id];ch=true}});   // 11/10 の版で日ごとに分けずに残した書きかけは、書いた日の分に移す
+  for(const id in o){const m=/^(?:rp|c|mc)-(.+)-(\d{4}-\d{2}-\d{2})$/.exec(id)||/^(?:rp|r)-(.+)$/.exec(id);if(!m)continue;   // 12/9 より前の版で欄ごとに残した書きかけは、記録・質問ごとの箱に移す
+    const k=m[2]?'cmt@'+m[1]+'@'+m[2]:'rep@'+m[1];if(!o[k]||o[k].t<o[id].t)o[k]=o[id];delete o[id];ch=true}
   document.querySelectorAll('#app form textarea[id], #app textarea[data-rja]').forEach(ta=>{const id=wId(ta), w=o[id];if(!w||wSkip(ta)||ta.value===w.v)return;
     if(wBase(ta)===w.v){delete o[id];ch=true;return}   // もう保存されている
     if(wBase(ta)!==w.b)return;   // ほかの端末で書きかえられている：上書きしない
@@ -2124,10 +2138,13 @@ function pendItems(aid){if(!aid)return [];const out=[];
   ST.threads.filter(th=>th.aid===aid&&unanswered(th)).forEach(th=>out.push({k:'q',aid,id:th.id,date:thLast(th)}));
   return out.sort((x,y)=>x.date.localeCompare(y.date))}
 const replyKey=it=>it?(it.k==='e'?`e|${it.aid}|${it.d}`:`q|${it.id}`):null;
+function rHas(k,o=wLoad()){const p=(k||'').split('|');if(p[0]==='e'?!E(p[1],p[2])||E(p[1],p[2]).comment:!ST.threads.some(th=>th.id===p[1]))return false;   // 返信ページ：まだ送っていない書きかけがあるか（見たよ を押したあとも、その欄を出したままにする）
+  const c=UI.cw?.[cwIdOf(k)]?.v, j=UI.rja?.[k];return !!(c?.trim()||j?.trim()||o[p[0]==='e'?`cmt@${p[1]}@${p[2]}`:`rep@${p[1]}`]||o[rjaId(k)])}
 const replyTotal=()=>ATH.reduce((n,a)=>n+pendItems(a.id).length,0);
 function replyOrder(){return ATH.map(a=>{const p=pendItems(a.id);return {a,n:p.length,first:p[0]?.date||''}})
   .sort((x,y)=>(!!y.n-!!x.n)||x.first.localeCompare(y.first)||x.a.name.localeCompare(y.a.name,'ja'))}
-function replySelect(id){if(!id)return;UI.prevSeen[id]=seenOf(id);UI.rsel=id;UI.rtarget=replyKey(pendItems(id)[0]);UI.rdays=30;UI.rscroll=true;markSeen(id)}
+function replySelect(id){if(!id)return;UI.prevSeen[id]=seenOf(id);UI.rsel=id;const pi=pendItems(id), o=wLoad();
+  UI.rtarget=[...pi.map(replyKey),...Array.from({length:REPLY_DAYS},(_,i)=>`e|${id}|${addDays(TODAY,-i)}`)].find(k=>rHas(k,o))||replyKey(pi[0]);UI.rdays=30;UI.rscroll=true;markSeen(id)}   // 書きかけのあるものを先に開く（見たよ ずみの記録でも）
 /* ---------- AI（翻訳・その選手について聞く）：Supabase の関数 assist が Claude を呼ぶ。名前は送らない・送信はコーチが押す ---------- */
 const hashS=s=>{let h=5381;for(const c of String(s))h=((h<<5)+h+c.codePointAt(0))|0;return (h>>>0).toString(36)+'-'+String(s).length};
 /* 声で入力（ブラウザの音声認識。使えない端末ではボタンを出さない）。一時停止・再開・終わる */
@@ -2215,7 +2232,7 @@ async function habitsLoad(){const {data,error}=await sb.from('tr_habits').select
   UI.habits=error?[]:data;UI.habOk=!error}
 function habitsPanel(L){const T=I18N[L];if(!UI.habits){if(!UI.habLoading){UI.habLoading=true;habitsLoad().catch(()=>{UI.habits=[]}).finally(()=>{UI.habLoading=false;renderKeep()})}return `<div class="small muted">${T.ai_working}</div>`}
   return `<div class="ai-box"><div class="small muted">${T.hb_help}</div>${UI.habits.length?UI.habits.map(h=>UI.habEdit===h.id?`<form class="hb-row" data-form="habit" data-id="${h.id}">
-      <label class="small muted">${T.hb_rule}<textarea class="inp" name="rule" rows="2" maxlength="300" required>${esc(h.rule)}</textarea></label>
+      <label class="small muted">${T.hb_rule}<textarea class="inp" id="hb-r-${h.id}" name="rule" rows="2" maxlength="300" required>${esc(h.rule)}</textarea></label>
       <label class="small muted">${T.hb_ex}<input class="inp" name="example" maxlength="300" value="${esc(h.example)}"></label>
       <div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn ghost sm" data-act="hbedit" data-id="">${T.cancel}</button><button class="btn sm" type="submit">${T.hb_save}</button></div></form>`
     :`<div class="hb-row"><div class="hb-h"><span class="pill">${T.hb_k[h.kind]||h.kind}</span><span class="small muted">${T.hb_hits.replace('{n}',h.hits)}</span><span style="flex:1"></span><button type="button" class="linkish small" data-act="hbedit" data-id="${h.id}">${T.hb_edit}</button><button type="button" class="linkish small" data-act="hbdel" data-id="${h.id}">${T.hb_del}</button></div>
@@ -2228,7 +2245,7 @@ function replyView(){
   const L=lang(), T=I18N[L], order=replyOrder(), total=order.reduce((n,x)=>n+x.n,0);
   if(!UI.rsel||!acct(UI.rsel))replySelect((order.find(x=>x.n)||order[0])?.a.id);
   if(UI.rtarget){const k=UI.rtarget.split('|');const still=k[0]==='e'?!!E(k[1],k[2]):ST.threads.some(th=>th.id===k[1]);
-    if(!still||!pendItems(UI.rsel).some(it=>replyKey(it)===UI.rtarget))UI.rtarget=replyKey(pendItems(UI.rsel)[0])}   // 送ったら、次の返信待ちへ
+    if(!still||targetText(UI.rtarget)?.aid!==UI.rsel||!pendItems(UI.rsel).some(it=>replyKey(it)===UI.rtarget)&&!rHas(UI.rtarget))UI.rtarget=replyKey(pendItems(UI.rsel)[0])}   // 送ったら、次の返信待ちへ（書きかけが残っていれば、見たよ のあとも同じ欄のまま）
   const aid=UI.rsel, a=acct(aid), pane=UI.rpane||'list';
   const row=x=>`<button class="rp-row ${x.n?'':'rp-ok'}" data-act="rsel" data-id="${x.a.id}" aria-current="${x.a.id===aid}"><span class="rdot ${x.n?'':'none'}"></span><span><b>${esc(x.a.name)}<span class="lang-tag">${prefs(x.a.id).lang.toUpperCase()}</span></b><small>${esc(x.a.cls||'')}</small></span>${x.n?`<span class="cnt">${x.n}</span>`:'<span class="pill good">✓</span>'}</button>`;
   const pendA=order.filter(x=>x.n), doneA=order.filter(x=>!x.n);
@@ -2246,19 +2263,19 @@ function replyView(){
   for(let i=0;i<days;i++){const d=addDays(TODAY,-i), e=E(aid,d);if(e&&(e.note.trim()||e.pain.length||(e.head||[]).length||e.comment||pkeys.has(`e|${aid}|${d}`)))items.push({k:'e',d,date:d})}
   ST.threads.filter(th=>th.aid===aid&&(thLast(th)>=since||unanswered(th))).forEach(th=>items.push({k:'q',th,date:thLast(th)}));
   items.sort((x,y)=>y.date.localeCompare(x.date)||(x.k==='q'?-1:1));   // 新しいものが一番上（質問は最後にやりとりした日に並ぶ）
-  let lastDay='';
+  let lastDay='';const wo=wLoad();
   const feed=items.map(it=>{const day=it.date!==lastDay?`<div class="r-day">${fd(it.date,L)}</div>`:'';lastDay=it.date;
-    if(it.k==='e'){const e=E(aid,it.d), key=`e|${aid}|${it.d}`, p=pkeys.has(key), s=score(e);
+    if(it.k==='e'){const e=E(aid,it.d), key=`e|${aid}|${it.d}`, p=pkeys.has(key), dr=!p&&rHas(key,wo), s=score(e);
       return day+`<div class="rm ${p?'pending':''} ${UI.rtarget===key?'target':''}"><div class="rm-h">${p?`<span class="pill bad">${T.r_wait}</span>`:''}<span>${T.r_k_e}</span>${newTag(aid,e.upd||e.at)}</div>
         <div class="meta">${attOf(e)!=='present'?`<span class="pill ${attOf(e)==='absent'?'warn':''}">${esc(attTxt(e,T)||T.rest)}</span>`:''}${s!=null?`<span class="pill ${s>=20?'good':s>=16?'':'bad'}">${T.score} ${s}${T.of25}</span>`:''}${e.min?`<span class="pill">${e.min}${T.min} · ${T.rpe} ${e.rpe}</span>`:''}${e.weight?`<span class="pill">${fmtW(e.weight)}</span>`:''}${e.pain.map(q=>`<span class="pill ${q.level>=2?'warn':''}">${esc(ptxt(q,T))}・${T.lv[q.level]}</span>`).join('')}${(e.head||[]).map(k=>`<span class="pill bad">${T.hs[k]}</span>`).join('')}</div>
         ${e.note?`<p class="rm-txt">${esc(e.note)}</p>${trBlock(aid,'entry',e.id,e.note,T)}`:''}${cmFromBtn(aid,it.d,T)}
         ${e.comment?cmtBlock(aid,it.d,e,T):e.seen?`<div class="seen">${T.seen_pill}</div>`:''}
-        ${p?`<div class="rm-f"><button class="btn ghost sm" data-act="seen" data-aid="${aid}" data-d="${it.d}">${T.seen_btn}</button><button class="btn sm" data-act="rtarget" data-k="${key}">${T.r_this}</button></div>`:''}</div>`}
-    const th=it.th, key=`q|${th.id}`, p=pkeys.has(key);
+        ${p||dr?`<div class="rm-f">${p?`<button class="btn ghost sm" data-act="seen" data-aid="${aid}" data-d="${it.d}">${T.seen_btn}</button>`:''}<button class="btn sm" data-act="rtarget" data-k="${key}">${T.r_this}</button></div>`:''}</div>`}   // 見たよ のあとも、書きかけがあれば続きを書ける
+    const th=it.th, key=`q|${th.id}`, p=pkeys.has(key), dr=!p&&rHas(key,wo);
     return day+`<div class="rm ${p?'pending':''} ${UI.rtarget===key?'target':''}"><div class="rm-h">${p?`<span class="pill bad">${T.r_wait}</span>`:''}<span>${T.r_k_q}</span>${th.coachOnly?`<span class="pill">${T.r_conly}</span>`:''}</div>
       ${bubble({id:th.mid,author:th.author,text:th.text,edited:th.edited},'',`${esc(a.name)} · ${fd(th.date,L)}`,T)}${trBlock(aid,'message',th.mid,th.text,T)}
       ${th.replies.map(r=>bubble(r,r.from==='coach'?'coach':'',`${r.from==='coach'?T.coach:esc(a.name)} · ${fd(r.date,L)}`,T,false,r.from==='coach'?coachSent(aid,'message',r.id,r,T):'')+(r.from==='coach'?'':trBlock(aid,'message',r.id,r.text,T))).join('')}
-      ${p?`<div class="rm-f"><button class="btn sm" data-act="rtarget" data-k="${key}">${T.r_this}</button></div>`:''}</div>`}).join('');
+      ${p||dr?`<div class="rm-f"><button class="btn sm" data-act="rtarget" data-k="${key}">${T.r_this}</button></div>`:''}</div>`}).join('');
   const log=`<div class="rcol r-log stack">
     <div class="row r-mob" style="justify-content:space-between"><button class="btn ghost sm" data-act="rpane" data-v="list">${T.r_list}</button>${total?`<button class="btn ghost sm" data-act="rnext">${T.r_next}</button>`:''}</div>
     <div class="r-who"><h1>${esc(a.name)}</h1><span class="small muted">${esc(a.cls||'')} · ${prefs(aid).lang==='en'?'English':'日本語'}${pend.length?' · '+T.r_pend.replace('{n}',pend.length):''}</span></div>
@@ -2271,7 +2288,7 @@ function replyView(){
   const k=(UI.rtarget||'').split('|');
   if(k[0]==='e'&&E(k[1],k[2])){const e=E(k[1],k[2]);
     wr=`<div class="r-target">${whoAv(aid,'sm')}<span><b class="r-tn">${esc(a.name)}</b>${T.r_to}：${fd(k[2],L)} · ${T.r_k_e}</span></div>${e.note?`<div class="r-ctx">${esc(e.note)}${ctxTr(UI.rtarget,T)}</div>`:''}
-      ${rJa(aid,UI.rtarget,T)}${composer({form:'comment',attrs:`data-aid="${k[1]}" data-d="${k[2]}"`,id:`rp-${k[1]}-${k[2]}`,name:'c',ph:T.cmt_ph,send:T.send,extra:`${micBtn(`rp-${k[1]}-${k[2]}`,prefs(aid).lang==='en'?'en-US':'ja-JP')}<button class="btn ghost sm" type="button" data-act="seen" data-aid="${k[1]}" data-d="${k[2]}">${T.seen_btn}</button>`})}${rBack(UI.rtarget,T)}`}
+      ${rJa(aid,UI.rtarget,T)}${composer({form:'comment',attrs:`data-aid="${k[1]}" data-d="${k[2]}"`,id:`rp-${k[1]}-${k[2]}`,name:'c',ph:T.cmt_ph,send:T.send,extra:`${micBtn(`rp-${k[1]}-${k[2]}`,prefs(aid).lang==='en'?'en-US':'ja-JP')}${e.seen?'':`<button class="btn ghost sm" type="button" data-act="seen" data-aid="${k[1]}" data-d="${k[2]}">${T.seen_btn}</button>`}`})}${rBack(UI.rtarget,T)}`}
   if(k[0]==='q'){const th=ST.threads.find(x=>x.id===k[1]);if(th){const last=th.replies.filter(r=>r.from!=='coach').slice(-1)[0];
     wr=`<div class="r-target">${whoAv(aid,'sm')}<span><b class="r-tn">${esc(a.name)}</b>${T.r_to}：${fd(thLast(th),L)} · ${T.r_k_q}</span></div><div class="r-ctx">${esc(last?last.text:th.text)}${ctxTr(UI.rtarget,T)}</div>
       ${rJa(aid,UI.rtarget,T)}${composer({form:'reply',attrs:`data-id="${th.id}"`,id:`rp-${th.id}`,name:'r',ph:T.reply_ph,send:T.reply,extra:micBtn(`rp-${th.id}`,prefs(aid).lang==='en'?'en-US':'ja-JP')})}${rBack(UI.rtarget,T)}`}}
@@ -3156,19 +3173,21 @@ function celebrate(d){
   el.hidden=false; if(!d.big)celebrate.t=setTimeout(()=>{el.hidden=true},3400);
 }
 async function run(fn,done,btn){
-  const o=pressBusy(btn||UI.pressed); UI.pressed=null;
-  try{UI.busy=true;const r=await fn();UI.busy=false;if(UI.cwSending&&UI.cw)delete UI.cw[UI.cwSending];UI.cwSending=null;wDrop(UI.wSending);UI.wSending=null;render();if(done)celebrate(typeof done==='function'?done(r):done);return {ok:true}}
-  catch(e){UI.busy=false;UI.cwSending=null;UI.wSending=null;pressDone(o);console.error(e);if(!String(e?.message||'').startsWith('__'))logErr('action',String(e?.message||e));toast(errText(e));renderKeep();return {ok:false,err:e}}   // 失敗しても、書いた内容は消さない
+  const o=pressBusy(btn||UI.pressed), cws=UI.cwSending, wss=UI.wSending, rjs=UI.rjaSending; UI.pressed=null; UI.cwSending=UI.wSending=UI.rjaSending=null;   // 送った欄を先に覚える（「見たよ」など、ほかのボタンで書きかけを消さない）
+  try{UI.busy=true;const r=await fn();UI.busy=false;if(cws&&UI.cw)delete UI.cw[cws];if(rjs&&UI.rja)delete UI.rja[rjs];wDrop(wss);render();if(done)celebrate(typeof done==='function'?done(r):done);return {ok:true}}
+  catch(e){UI.busy=false;pressDone(o);console.error(e);if(!String(e?.message||'').startsWith('__'))logErr('action',String(e?.message||e));toast(errText(e));renderKeep();return {ok:false,err:e}}   // 失敗しても、書いた内容は消さない
 }
 document.addEventListener('click',ev=>{
   unstick();
   const el=ev.target.closest('[data-act]'); if(!el){if(ev.target.id==='done')document.getElementById('done').hidden=true;return}
   if(el.dataset.act==='donehide'){document.getElementById('done').hidden=true;return}
   if(el.dataset.act==='donego'){document.getElementById('done').hidden=true;UI.view=el.dataset.v;render();window.scrollTo(0,0);return}
+  UI.cwSending=UI.wSending=UI.rjaSending=null;   // 送れなかった・空だった送信の残りで、あとの「見たよ」などが書きかけを消さないように
   UI.pressed=['seen','react','unreact','pushon','pushoff','invdel','remove','gunlink','demoreset','ginvite','evdel','rundel','xdel','vdel'].includes(el.dataset.act)?el:null;   // 保存・送信のボタンだけ「保存中…」にする
   if(el.dataset.act==='closeset'&&ev.target.closest('[data-stop]')&&el.classList.contains('scrim'))return;
   const a=el.dataset.act;
   if(UI.previewAs&&!['view','exitpreview','print','pym','hcr','hcnav','cmore','cnav','entmore','calday','calnav','vnmore','vplay','vdl','closemodal','donehide','kpgo','kpdoneopen','kpmore'].includes(a)){toast(t('pv_blocked'));return}   // 何も起きないと固まったように見えるので、理由を出す   // 読むだけの操作は、閲覧モードでも使える   // 閲覧モードでは何も変えられない
+  if(WCANCEL[a]&&!el.dataset[WCANCEL[a]]&&!el.dataset.wok&&me()?.role==='coach'){const f=el.closest('form');if(wDirty(f).length){UI.pressed=null;wAsk().then(drop=>{if(!drop||!el.isConnected)return;wDiscard(f);el.dataset.wok='1';el.click();delete el.dataset.wok});return}}   // 書きかけがあれば「捨てますか？」
   if(a==='loginlang'){UI.loginLang=el.dataset.l;render()}
   else if(a==='auth'){if(el.dataset.v==='forgot'){UI.prefill=(document.getElementById('lg-id')?.value||UI.prefill||'').trim();UI.fgSent=false}UI.auth=el.dataset.v==='login'?null:el.dataset.v;UI.err='';render()}
   else if(a==='forgotsend'){const id=(document.getElementById('fg-id')?.value||'').trim().toLowerCase(), e=document.getElementById('fg-err'), T2=I18N[UI.loginLang];
@@ -3425,11 +3444,12 @@ document.addEventListener('submit',ev=>{
     if(v&&aid&&prefs(aid).lang==='en'&&ST.trOk){micStop();sendConfirm(aid,v).then(ok=>{if(!ok||!f.isConnected)return;f.dataset.ok='1';f.requestSubmit();delete f.dataset.ok});return}}
   micStop();
   UI.cwSending=f.dataset.cw||null; UI.wSending=[...f.querySelectorAll('textarea[id]')].map(wId);   // 送れたら、この欄の書きかけも消す
+  if(f.closest('.r-write')&&(f.dataset.form==='comment'||f.dataset.form==='reply')){const k=f.dataset.form==='comment'?`e|${f.dataset.aid}|${f.dataset.d}`:`q|${f.dataset.id}`;UI.wSending.push(rjaId(k));UI.rjaSending=k}   // 返信ページの「日本語で書く」も
     // 送れたときだけ下書きを消す（電波が悪くて失敗しても文章は残る）
-  if(f.dataset.form==='aiask'){const aid=f.dataset.aid, q=(fdt.get('q')||'').trim();if(!q)return;const log=((UI.aichat||(UI.aichat={}))[aid]||(UI.aichat[aid]=[]));log.push({role:'user',content:q});if(UI.aiq)delete UI.aiq[aid];wDrop(UI.wSending);f.querySelector('textarea').value='';
+  if(f.dataset.form==='aiask'){const aid=f.dataset.aid, q=(fdt.get('q')||'').trim();if(!q)return;const log=((UI.aichat||(UI.aichat={}))[aid]||(UI.aichat[aid]=[]));log.push({role:'user',content:q});if(UI.aiq)delete UI.aiq[aid];wDrop(UI.wSending);UI.wSending=UI.cwSending=null;f.querySelector('textarea').value='';
     aiRun('ask:'+aid,async()=>{try{const r=await ai({mode:'ask',aid,today:TODAY,messages:log});log.push({role:'assistant',content:r.answer})}catch(e){log.pop();(UI.aiq||(UI.aiq={}))[aid]=q;throw e}});return}
   if(f.dataset.form==='habit'){const id=f.dataset.id, rule=(fdt.get('rule')||'').trim(), example=(fdt.get('example')||'').trim();if(!rule)return;
-    sb.from('tr_habits').update({rule,example,updated_at:new Date().toISOString()}).eq('id',id).then(({error})=>{if(error)return toast(errText(error));const h=(UI.habits||[]).find(x=>x.id===id);if(h)Object.assign(h,{rule,example});UI.habEdit=null;renderKeep()});return}
+    sb.from('tr_habits').update({rule,example,updated_at:new Date().toISOString()}).eq('id',id).then(({error})=>{if(error)return toast(errText(error));wDrop(['hb-r-'+id]);const h=(UI.habits||[]).find(x=>x.id===id);if(h)Object.assign(h,{rule,example});UI.habEdit=null;renderKeep()});return}
   if(f.dataset.form==='comment'){const v=(fdt.get('c')||'').trim();if(!v)return;const aid=f.dataset.aid,d=f.dataset.d;run(async()=>{await sendFeedback(aid,d,v);if(me().role==='coach'){keepJa(aid,'feedback',E(aid,d)?.id,v);habitsLearn(`e|${aid}|${d}`,aid,v)}},()=>({title:t('ch_cmt_t'),msg:pick1(t('ch_cmt'))}))}
   if(f.dataset.form==='reply'){const v=(fdt.get('r')||'').trim();if(!v)return;const tid=f.dataset.id;run(async()=>{const m=await sendReply(tid,v);if(me().role==='coach'){const th=ST.threads.find(x=>x.id===tid);if(th){keepJa(th.aid,'message',m.id,v);habitsLearn(`q|${tid}`,th.aid,v)}}},()=>({title:t('ch_reply_t'),msg:pick1(me().role==='coach'?t('ch_reply_c'):t('ch_reply_a'))}))}
   if(f.dataset.form==='ask'){const v=(fdt.get('q')||'').trim();if(!v)return;run(()=>askQuestion(v,false),()=>({title:t('ch_ask_t'),msg:pick1(t('ch_ask'))}))}
@@ -3457,10 +3477,10 @@ document.addEventListener('submit',ev=>{
     const q=UI.cmQuote&&UI.cmQuote.aid===sel?UI.cmQuote:null, row={athlete_id:sel==='all'?null:sel,body:b,tags:UI.cmTags||[],...(q?{src_day:q.d,src_text:q.text}:{})};
     UI.wSending=[...f.querySelectorAll('textarea[id]')].map(wId);
     run(async()=>{await cmAdd(row);UI.cmTags=[];UI.cmQuote=null},()=>{toast(t('cm_saved'));return null})}
-  if(f.dataset.form==='cvsplit'){const v=(fdt.get('v')||'').trim();UI.pressed=null;if(!v)return;UI.cmSplit=cmSplit(v);UI.wSending=[...f.querySelectorAll('textarea[id]')].map(wId);wDrop(UI.wSending);UI.wSending=null;render();window.scrollTo(0,0);return}
+  if(f.dataset.form==='cvsplit'){const v=(fdt.get('v')||'').trim();UI.pressed=null;if(!v)return;UI.cmSplit=cmSplit(v);UI.wSending=UI.cwSending=null;render();window.scrollTo(0,0);return}   // 元の文は保存できるまで端末に残す（やり直す・読み込み直しで戻る）
   if(f.dataset.form==='cvsave'){const sp=UI.cmSplit||[], on=new Set(fdt.getAll('on').map(Number));
     const rows=sp.map((x,i)=>({aid:fdt.get('w'+i)||'all',body:(fdt.get('t'+i)||'').trim().slice(0,4000),i})).filter(r=>on.has(r.i)&&r.body).map(r=>({athlete_id:r.aid==='all'?null:r.aid,body:r.body,tags:[]}));
-    if(!rows.length){UI.pressed=null;return}UI.wSending=[...f.querySelectorAll('textarea[id]')].map(wId);
+    if(!rows.length){UI.pressed=null;return}UI.wSending=[...f.querySelectorAll('textarea[id]')].map(wId).concat('cv-text');
     run(async()=>{await cmAddMany(rows);UI.cmSplit=null},()=>{toast(t('cv_saved').replace('{n}',rows.length));return null});return}
   if(f.dataset.form==='cvalias'){const map={};ATH.forEach(a=>map[a.id]=(fdt.get('a_'+a.id)||'').trim().slice(0,200));run(()=>cmAliasSave(map),()=>{toast(t('cv_alias_saved'));return null});return}
   if(f.dataset.form==='cmedit'){const b=(fdt.get('b')||'').trim().slice(0,4000), id=f.dataset.id;if(!b){UI.pressed=null;return}UI.wSending=[...f.querySelectorAll('textarea[id]')].map(wId);run(async()=>{await cmUpd(id,b);UI.cmEdit=null},()=>{toast(t('cm_saved'));return null})}
