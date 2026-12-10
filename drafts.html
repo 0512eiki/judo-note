@@ -29,7 +29,7 @@
 // 柔道ノートの書きかけ（localStorage の judo-w-*）を、この端末の中だけで読んでならべる。書きかえ・消すはしない
 (function(){
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const kind=id=>/^rja-/.test(id)?['ja','日本語 / Japanese']:/^rp-/.test(id)?['en','返信・コメント / Reply']:['','その他 / Other'];
+  const kind=id=>/^rja-/.test(id)?['ja','日本語 / Japanese']:/^rb@/.test(id)?['ja','訳 / Translation']:/^(rp-|cmt@|rep@)/.test(id)?['en','返信・コメント / Reply']:['','その他 / Other'];
   const items=[];
   let keys=[];try{for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i))}catch(e){}
   keys.filter(k=>k&&k.indexOf('judo-w-')===0).forEach(k=>{
