@@ -1901,7 +1901,7 @@ function wRestore(){if(!UI.session||UI.previewAs)return;const o=wLoad(), now=Dat
 /* ---------- 開いていた画面も端末に残す：iPhone が裏でページを捨てて読み込み直しても、同じ選手・同じ記録・同じ返信ページに戻る ---------- */
 const NAV_ROLES=['coach','athlete','guardian'];   // コーチ・選手・保護者（11/22 本人が選んだ）
 const NAV_VIEWS={coach:['team','reply','vids','memo','print','members'],athlete:['today','log','x','q','v','note','key'],guardian:['log','q','v','note','key']};
-const NAV_KEYS=['view','sel','ctab','rsel','rtarget','rpane','rtab','mtab','modal','cmtEdit','msgEdit','mEdit','entOpen','rdays','pAid','calYm','calDay','child','eday','xEdit','runEdit','vEdit','cIdx','cmSel'];
+const NAV_KEYS=['view','sel','ctab','rsel','rtarget','rpane','rtab','mtab','modal','cmtEdit','msgEdit','mEdit','entOpen','rdays','pAid','calYm','calDay','child','eday','xEdit','runEdit','vEdit','cIdx','cmSel','cmEdit','habEdit','mOpen'];   // 直す欄（メモ・訳し方のくせ・選手管理）を開いたまま読み込み直しても、開いて書きかけを見せる
 const navKey=()=>'judo-nav-'+UI.session;
 function navSave(){if(!UI.session||UI.previewAs||UI.booting||!NAV_ROLES.includes(me()?.role))return;
   const o={t:Date.now(),day:TODAY,y:Math.round(MEMO?MEMO.y:scrollY)};NAV_KEYS.forEach(k=>{if(UI[k]!=null)o[k]=UI[k]});
