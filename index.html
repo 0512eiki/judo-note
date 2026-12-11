@@ -543,6 +543,9 @@ textarea.cm-paper.on{min-height:260px!important;height:260px;background:#fffef8 
 .acchip{border:1px solid var(--line2);background:var(--panel2);border-radius:999px;padding:6px 13px;font:inherit;font-size:calc(14*var(--u));font-weight:600;cursor:pointer;color:inherit} .acchip.on{border-color:var(--accent);color:var(--accent);background:var(--tint)}
 .btn.saving{opacity:.7;cursor:wait}
 .rname .unread{display:block;margin-top:4px;font-style:normal;font-size:calc(12*var(--u));font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:1px 9px;width:max-content}
+.pill.edtag{background:#fde7c8;color:#a45a00}
+ins.ed-add{background:color-mix(in srgb,#3a3 22%,transparent);text-decoration:none;border-bottom:2px solid #3a3;border-radius:2px}
+del.ed-del{color:var(--dim);opacity:.75}
 .pill.new{background:var(--accent);color:#fff;font-size:calc(10.5*var(--u));padding:1px 7px;letter-spacing:.04em}
 .hc{display:grid;gap:14px;min-width:0}
 .hc.full{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start}
@@ -768,7 +771,7 @@ const I18N = {
   hc_over:'上限まで あと {w}', hc_in:'階級内', hc_limit:'上限 {w}', hc_brk:'調子の内訳', hc_help:'グラフをタップするとその日の値、左右にスワイプすると前後の期間に移ります。', hc_prev:'前の期間', hc_next:'次の期間', hc_rest:'休み',
   hl_title:'ハイライト', hl_none:'この期間の記録はまだありません。', hl_cond:'コンディションの平均：{b}', hl_load:'練習負荷の{t}：{b}', hl_prev:'（{w}：{a}）',
   hl_logged:'📝 記録した日：{n} / {m}日', hl_match:'🥋 試合：{d}',
-  unread:'未読 {n}', new_tag:'NEW', unread_help:'前回この選手の画面を開いてから、新しく書かれたもの',
+  unread:'未読 {n}', new_tag:'NEW', ed_tag:'編集あり', r_cur_cmt:'今のコメント：', r_append:'送ると、今のコメントの下に足します（前のコメントは消えません）', cmt_too_long:'コメントが長すぎます（20000文字まで）。今のコメントを直して短くしてください。', ed_help:'見たよ・コメントのあとに、選手が直しました（緑＝足した所、取り消し線＝消した所）。もう一度「見たよ」を押すと消えます', unread_help:'前回この選手の画面を開いてから、新しく書かれたもの',
   wunit:'体重の単位', st_logged:'記録', st_edited:'直した',
   stk_on:'{n}日連続！', stk_on_sub:'ナイス継続。明日もこの調子で。', stk_go:'{n}日連続中', stk_go_sub:'今日書くと {m}日連続！', stk_start:'連続記録をスタートしよう', stk_start_sub:'今日の記録をつけると1日目。', stk_best:'ベスト {n}日', stk_ro:'{n}日連続で記録中', stk_ro0:'連続記録はまだありません',
   nb_off:'この端末では通知がオフです。', nb_off_a:'オンにすると、書き忘れた日の夜にお知らせが届きます。', nb_off_c:'オンにすると、選手の提出・質問・ビデオと、毎朝のまとめが届きます。', nb_off_g:'オンにすると、お子さんが記録を忘れた日にお知らせが届きます。', nb_ios:'iPhoneで通知を受け取るには、Safariの「共有」→「ホーム画面に追加」から開いてください。', nb_later:'あとで',
@@ -920,7 +923,7 @@ const I18N = {
   hc_over:'{w} over the limit', hc_in:'On weight', hc_limit:'Limit {w}', hc_brk:'Condition breakdown', hc_help:'Tap a chart to see that day. Swipe left or right to change the period.', hc_prev:'Previous period', hc_next:'Next period', hc_rest:'Rest',
   hl_title:'Highlights', hl_none:'No entries in this period yet.', hl_cond:'Average condition: {b}', hl_load:'Training load ({t}): {b}', hl_prev:' ({w}: {a})',
   hl_logged:'📝 Days logged: {n} / {m}', hl_match:'🥋 Match: {d}',
-  unread:'{n} new', new_tag:'NEW', unread_help:'Added since you last opened this athlete',
+  unread:'{n} new', new_tag:'NEW', ed_tag:'Edited', r_cur_cmt:'Current comment:', r_append:'Sending adds this below the current comment (the earlier comment stays).', cmt_too_long:'The comment is too long (20,000 characters max). Shorten the current comment first.', ed_help:'The athlete changed this after you saw or commented on it (green = added, struck through = removed). Press Seen again to clear it', unread_help:'Added since you last opened this athlete',
   wunit:'Weight unit', st_logged:'Logged', st_edited:'edited',
   stk_on:'{n}-day streak!', stk_on_sub:'Great consistency. Keep it going tomorrow.', stk_go:'{n}-day streak', stk_go_sub:'Log today to make it {m}!', stk_start:'Start a streak', stk_start_sub:'Log today for day 1.', stk_best:'Best: {n} days', stk_ro:'{n}-day logging streak', stk_ro0:'No streak yet',
   nb_off:'Notifications are off on this device.', nb_off_a:'Turn them on to get a reminder on nights you forget to log.', nb_off_c:'Turn them on to hear about athletes’ entries, questions and videos, plus the morning summary.', nb_off_g:'Turn them on to get a reminder if your child forgets to log.', nb_ios:'To get notifications on iPhone, open the app from your Home Screen (Safari: Share → Add to Home Screen).', nb_later:'Later',
@@ -1077,7 +1080,8 @@ const LOAD_DAYS=150;   // 何日前までの記録を読み込むか（冊子と
 function mapEntry(r,fb){
   return {id:r.id,att:r.att,absReason:r.abs_reason||undefined,sleep:r.sleep,energy:r.energy,soreness:r.soreness,stress:r.stress,mood:r.mood,
     min:r.minutes,rpe:r.rpe,types:r.types||[],weight:r.weight==null?null:+r.weight,at:r.created_at,upd:r.updated_at,pain:r.pain||[],head:r.head||[],note:r.note||'',
-    comment:fb&&fb.comment?{text:fb.comment,at:localDay(fb.commented_at||fb.seen_at),edited:!!fb.edited_at,ts:fb.commented_at||fb.seen_at,ets:fb.edited_at||null}:null,seen:fb?localDay(fb.seen_at):null};
+    comment:fb&&fb.comment?{text:fb.comment,at:localDay(fb.commented_at||fb.seen_at),edited:!!fb.edited_at,ts:fb.commented_at||fb.seen_at,ets:fb.edited_at||null}:null,seen:fb?localDay(fb.seen_at):null,
+    fbAt:fb?Math.max(...[fb.seen_at,fb.commented_at,fb.edited_at].map(x=>x?+new Date(x):0)):0,seenNote:fb?.seen_note??null};   // コーチが最後に見た・コメントした時刻と、そのときの文（12/10）
 }
 function must(res){if(res.error)throw res.error;return res.data}
 
@@ -1163,13 +1167,19 @@ function saveDraft(d,k=draftKey()){try{localStorage.setItem(k,JSON.stringify(d))
 function loadDraft(){try{return JSON.parse(localStorage.getItem(draftKey())||'null')}catch(e){return null}}
 function clearDraft(){try{localStorage.removeItem(draftKey())}catch(e){}}
 
+// 前の記録から中身が変わったか（保存する列だけくらべる）
+function entryChanged(o,r){const j=x=>JSON.stringify((x||[]).map(v=>JSON.stringify(v&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort()):v)).sort()), n=x=>x==null||x===''?null:+x;   // 並びの順番・キーの順番はくらべない
+  const w=x=>x==null||x===''||!+x?null:wIn(+x).toFixed(1);   // 体重は画面に出す細かさでくらべる（lb の人は kg→lb→kg で 60→60.01 になり、何も変えなくても「直した」になっていた・12/10）
+  return o.att!==r.att||(o.absReason||null)!==(r.abs_reason||null)||['sleep','energy','soreness','stress','mood','rpe'].some(k=>n(o[k])!==n(r[k]))||n(o.min)!==n(r.minutes)||w(o.weight)!==w(r.weight)
+    ||j(o.types||[])!==j(r.types||[])||j(o.pain||[])!==j(r.pain||[])||j(o.head||[])!==j(r.head||[])||(o.note||'')!==(r.note||'')}
 async function saveEntry(d,day=TODAY){
   const row={athlete_id:UI.session,day,att:d.att,abs_reason:d.absReason||null,sleep:d.sleep,energy:d.energy,soreness:d.soreness,stress:d.stress,mood:d.mood,
     minutes:d.min,rpe:d.rpe,types:d.types,weight:d.weight,pain:d.pain,head:d.head,note:d.note};
-  const saved=must(await sb.from('entries').upsert(row,{onConflict:'athlete_id,day'}).select().single());
   const old=E(UI.session,day);
-  notify('entry',{id:saved.id,first:!old});   // その日の最初の保存だけコーチへ（頭のケガは毎回）
-  ST.entries[UI.session][day]={...mapEntry(saved,null),comment:old?.comment||null,seen:old?.seen||null};
+  if(old&&!entryChanged(old,row)){if(d.ask)await askQuestion(d.ask,false);return}   // 何も変えずに出し直したときは、保存も通知もしない（「編集あり」にしない）
+  const saved=must(await sb.from('entries').upsert(row,{onConflict:'athlete_id,day'}).select().single());
+  notify('entry',{id:saved.id,first:!old});   // コーチへ：最初の提出も、直して出し直したときも（10分以内の続けての直しは、通知の仕組みが1回にまとめる・頭のケガは毎回）
+  ST.entries[UI.session][day]={...mapEntry(saved,null),comment:old?.comment||null,seen:old?.seen||null,fbAt:old?.fbAt||0,seenNote:old?.seenNote??null};
   if(d.ask)await askQuestion(d.ask,false);
 }
 async function askQuestion(text,coachOnly){
@@ -1187,14 +1197,20 @@ async function editMessage(id,body){   // 自分が書いた質問・返信を�
   for(const th of ST.threads){if(th.mid===id){th.text=body;th.edited=true}th.replies.forEach(r=>{if(r.id===id){r.text=body;r.edited=true;r.ets=now}})}
 }
 async function editComment(aid,day,comment){   // コーチのコメントを直す
-  const e=E(aid,day), now=new Date().toISOString(); must(await sb.from('feedback').update({comment,edited_at:now}).eq('entry_id',e.id));
-  e.comment={...e.comment,text:comment,edited:true,ets:now};
+  const e=E(aid,day), now=new Date().toISOString(); must(await fbWrite(row=>sb.from('feedback').update(row).eq('entry_id',e.id),{comment,edited_at:now,seen_note:e.note||''}));
+  e.comment={...e.comment,text:comment,edited:true,ets:now};e.fbAt=+new Date(now);e.seenNote=e.note||'';
 }
+// feedback に書く。seen_note の欄がまだ DB にないときは、その欄をはずして書き直す（見たよ・コメントは止めない）
+async function fbWrite(mk,row){let r=await mk(row);if(r.error&&/seen_note/.test(String(r.error.message||''))){const {seen_note,...rest}=row;r=await mk(rest)}return r}
 async function sendFeedback(aid,day,comment){
-  const e=E(aid,day), now=new Date().toISOString(), row={entry_id:e.id,athlete_id:aid,coach_id:UI.session,seen_at:now};
+  const e=E(aid,day), now=new Date().toISOString(), row={entry_id:e.id,athlete_id:aid,coach_id:UI.session,seen_at:now,seen_note:e.note||''};
+  if(comment&&e.comment?.text){   // もうコメントがある（選手が直したあとの返信など）：前のコメントは消さず、下に足す（12/11）
+    const all=e.comment.text+'\n\n'+comment;if([...all].length>20000)throw new Error('__'+t('cmt_too_long'));
+    must(await fbWrite(r=>sb.from('feedback').update(r).eq('entry_id',e.id),{comment:all,edited_at:now,seen_at:now,seen_note:e.note||''}));
+    e.seen=TODAY;e.fbAt=+new Date(now);e.seenNote=e.note||'';e.comment={...e.comment,text:all,edited:true,ets:now};notify('feedback',{id:e.id,add:comment});return}   // 選手への通知は、足した文だけ
   if(comment){row.comment=comment;row.commented_at=now}
-  must(await sb.from('feedback').upsert(row,{onConflict:'entry_id'}));
-  e.seen=TODAY; if(comment){e.comment={text:comment,at:TODAY,ts:now,ets:null};notify('feedback',{id:e.id})}   // 選手へ（選手が通知をオンのときだけ・保護者には送らない）
+  must(await fbWrite(r=>sb.from('feedback').upsert(r,{onConflict:'entry_id'}),row));
+  e.seen=TODAY;e.fbAt=+new Date(now);e.seenNote=e.note||''; if(comment){e.comment={text:comment,at:TODAY,ts:now,ets:null};notify('feedback',{id:e.id})}   // 選手へ（選手が通知をオンのときだけ・保護者には送らない）
 }
 /* ---------- スマホ通知 ---------- */
 function notify(type,extra){sb.functions.invoke('push',{body:{type,...extra}}).catch(()=>{})}   // 選手の操作をコーチへ。送れなくても保存は成功扱い
@@ -2148,13 +2164,23 @@ function coachTeam(){
 /* ---------- 返信ページ（コーチだけ）：返信待ち＝まだ返していない質問＋7日以内の「文章か痛み・頭の印がある」記録で「見たよ」もコメントもないもの ---------- */
 const REPLY_DAYS=7;
 const thLast=th=>th.replies.length?th.replies[th.replies.length-1].date:th.date;
-function pendItems(aid){if(!aid)return [];const out=[];
+// 見たよ・コメントのあとに、選手が直した記録（12/10）：要返信にもう一度入れて「✏️ 編集あり」をつける
+const eEdited=e=>!!(e&&e.fbAt&&tms(e.upd)>e.fbAt+2000);
+function pendItems(aid){if(!aid)return [];const out=[], has=e=>e.note.trim()||e.pain.length||(e.head||[]).length;
   for(let i=0;i<REPLY_DAYS;i++){const d=addDays(TODAY,-i), e=E(aid,d);
-    if(e&&!e.seen&&!e.comment&&(e.note.trim()||e.pain.length||(e.head||[]).length))out.push({k:'e',aid,d,date:d})}
+    if(e&&((!e.seen&&!e.comment)||eEdited(e))&&has(e))out.push({k:'e',aid,d,date:d})}
+  Object.entries(ST.entries[aid]||{}).forEach(([d,e])=>{if(d<addDays(TODAY,-REPLY_DAYS+1)&&eEdited(e)&&tms(e.upd)>Date.now()-REPLY_DAYS*864e5&&has(e))out.push({k:'e',aid,d,date:d})});   // 古い日の記録でも、7日以内に直されたもの
   ST.threads.filter(th=>th.aid===aid&&unanswered(th)).forEach(th=>out.push({k:'q',aid,id:th.id,date:thLast(th)}));
   return out.sort((x,y)=>x.date.localeCompare(y.date))}
+const isCoachView=()=>acct(UI.session)?.role==='coach'&&!UI.previewAs;
+const edTag=e=>isCoachView()&&eEdited(e)?`<span class="pill edtag" title="${esc(t('ed_help'))}">✏️ ${t('ed_tag')}</span>`:'';
+// コーチが見たときの文とくらべて、足した所を緑・消した所をうすい取り消し線に（同じ頭・同じおしりを除いたまん中だけ）
+function noteHtml(e){const b=e.note||'';if(!isCoachView()||!eEdited(e)||e.seenNote==null||e.seenNote===b)return esc(b);
+  const A=[...e.seenNote], B=[...b];let p=0;while(p<A.length&&p<B.length&&A[p]===B[p])p++;let q=0;while(q<A.length-p&&q<B.length-p&&A[A.length-1-q]===B[B.length-1-q])q++;
+  const del=A.slice(p,A.length-q).join(''), add=B.slice(p,B.length-q).join('');
+  return esc(B.slice(0,p).join(''))+(del?`<del class="ed-del">${esc(del)}</del>`:'')+(add?`<ins class="ed-add">${esc(add)}</ins>`:'')+esc(B.slice(B.length-q).join(''))}
 const replyKey=it=>it?(it.k==='e'?`e|${it.aid}|${it.d}`:`q|${it.id}`):null;
-const seenTop=(aid,d,e,T)=>acct(UI.session)?.role==='coach'&&!UI.previewAs&&!e.comment&&!e.seen?`<button class="btn ghost sm seen-top" type="button" data-act="seen" data-aid="${aid}" data-d="${d}">👀 ${T.seen_btn}</button>`:'';   // 見たよ は記録の見出しの右に（返信の欄から離す・12/9 本人が完了のつもりで押していた）
+const seenTop=(aid,d,e,T)=>acct(UI.session)?.role==='coach'&&!UI.previewAs&&((!e.comment&&!e.seen)||eEdited(e))?`<button class="btn ghost sm seen-top" type="button" data-act="seen" data-aid="${aid}" data-d="${d}">👀 ${T.seen_btn}</button>`:'';   // 見たよ は記録の見出しの右に（返信の欄から離す・12/9 本人が完了のつもりで押していた）
 const rSeenOpen=k=>{const p=(k||'').split('|'), e=p[0]==='e'&&E(p[1],p[2]);return !!(e&&e.seen&&!e.comment)};   // 見たよ ずみで、まだコメントしていない記録（返信待ちには数えない）
 function rHas(k,o=wLoad()){const p=(k||'').split('|');if(p[0]==='e'?!E(p[1],p[2])||E(p[1],p[2]).comment:!ST.threads.some(th=>th.id===p[1]))return false;   // 返信ページ：まだ送っていない書きかけがあるか（見たよ を押したあとも、その欄を出したままにする）
   const c=UI.cw?.[cwIdOf(k)]?.v, j=UI.rja?.[k];return !!(c?.trim()||j?.trim()||o[wBox(k)]||o[rjaId(k)])}
@@ -2287,9 +2313,9 @@ function replyView(){
   let lastDay='';const wo=wLoad();
   const feed=items.map(it=>{const day=it.date!==lastDay?`<div class="r-day">${fd(it.date,L)}</div>`:'';lastDay=it.date;
     if(it.k==='e'){const e=E(aid,it.d), key=`e|${aid}|${it.d}`, p=pkeys.has(key), dr=!p&&!e.comment&&(e.seen||rHas(key,wo)), s=score(e);
-      return day+`<div class="rm ${p?'pending':''} ${UI.rtarget===key?'target':''}"><div class="rm-h">${p?`<span class="pill bad">${T.r_wait}</span>`:''}<span>${T.r_k_e}</span>${newTag(aid,e.upd||e.at)}</div>
+      return day+`<div class="rm ${p?'pending':''} ${UI.rtarget===key?'target':''}"><div class="rm-h">${p?`<span class="pill bad">${T.r_wait}</span>`:''}<span>${T.r_k_e}</span>${edTag(e)}${newTag(aid,e.upd||e.at)}</div>
         <div class="meta">${attOf(e)!=='present'?`<span class="pill ${attOf(e)==='absent'?'warn':''}">${esc(attTxt(e,T)||T.rest)}</span>`:''}${s!=null?`<span class="pill ${s>=20?'good':s>=16?'':'bad'}">${T.score} ${s}${T.of25}</span>`:''}${e.min?`<span class="pill">${e.min}${T.min} · ${T.rpe} ${e.rpe}</span>`:''}${e.weight?`<span class="pill">${fmtW(e.weight)}</span>`:''}${e.pain.map(q=>`<span class="pill ${q.level>=2?'warn':''}">${esc(ptxt(q,T))}・${T.lv[q.level]}</span>`).join('')}${(e.head||[]).map(k=>`<span class="pill bad">${T.hs[k]}</span>`).join('')}</div>
-        ${e.note?`<p class="rm-txt">${esc(e.note)}</p>${trBlock(aid,'entry',e.id,e.note,T)}`:''}${cmFromBtn(aid,it.d,T)}
+        ${e.note||e.seenNote?`<p class="rm-txt">${noteHtml(e)}</p>${e.note?trBlock(aid,'entry',e.id,e.note,T):''}`:''}${cmFromBtn(aid,it.d,T)}
         ${e.comment?cmtBlock(aid,it.d,e,T):e.seen?`<div class="seen">${T.seen_pill}</div>`:''}
         ${p||dr?`<div class="rm-f">${p?`<button class="btn ghost sm" data-act="seen" data-aid="${aid}" data-d="${it.d}">${T.seen_btn}</button>`:''}<button class="btn sm" data-act="rtarget" data-k="${key}">${T.r_this}</button></div>`:''}</div>`}   // 見たよ のあとも、この記録に返信できる
     const th=it.th, key=`q|${th.id}`, p=pkeys.has(key), dr=!p&&rHas(key,wo);
@@ -2308,7 +2334,7 @@ function replyView(){
   let wr=`<div class="small muted">${pend.length?T.r_choose:T.r_allok}</div>`;
   const k=(UI.rtarget||'').split('|');
   if(k[0]==='e'&&E(k[1],k[2])){const e=E(k[1],k[2]);
-    wr=`<div class="r-target">${whoAv(aid,'sm')}<span><b class="r-tn">${esc(a.name)}</b>${T.r_to}：${fd(k[2],L)} · ${T.r_k_e}</span></div>${e.note?`<div class="r-ctx">${esc(e.note)}${ctxTr(UI.rtarget,T)}</div>`:''}
+    wr=`<div class="r-target">${whoAv(aid,'sm')}<span><b class="r-tn">${esc(a.name)}</b>${T.r_to}：${fd(k[2],L)} · ${T.r_k_e}</span></div>${e.note||e.seenNote?`<div class="r-ctx">${edTag(e)}${noteHtml(e)}${ctxTr(UI.rtarget,T)}</div>`:''}${e.comment?`<div class="r-ctx small"><b>💬 ${T.r_cur_cmt}</b> <span class="muted">${esc(e.comment.text.length>120?e.comment.text.slice(0,120)+'…':e.comment.text)}</span><div class="small" style="margin-top:4px;color:var(--accent)">${T.r_append}</div></div>`:''}
       ${rJa(aid,UI.rtarget,T)}${composer({form:'comment',attrs:`data-aid="${k[1]}" data-d="${k[2]}"`,id:`rp-${k[1]}-${k[2]}`,name:'c',ph:T.cmt_ph,send:T.send,extra:`${micBtn(`rp-${k[1]}-${k[2]}`,prefs(aid).lang==='en'?'en-US':'ja-JP')}`})}${rBack(UI.rtarget,T)}`}
   if(k[0]==='q'){const th=ST.threads.find(x=>x.id===k[1]);if(th){const last=th.replies.filter(r=>r.from!=='coach').slice(-1)[0];
     wr=`<div class="r-target">${whoAv(aid,'sm')}<span><b class="r-tn">${esc(a.name)}</b>${T.r_to}：${fd(thLast(th),L)} · ${T.r_k_q}</span></div><div class="r-ctx">${esc(last?last.text:th.text)}${ctxTr(UI.rtarget,T)}</div>
@@ -2330,7 +2356,7 @@ function daysTable(aid,L,days){
   const T=I18N[L], wo=wLoad(), rows=rangeDays(aid,days).reverse().map(d=>{const e=E(aid,d);
     if(!e)return `<button class="drow empty" disabled><span class="mono">${fd(d,L)}</span><span class="muted">${T.no_data}</span>${XS(aid,d).length?`<span></span><span></span><span></span><span class="dnote">💪 ${XS(aid,d).map(x=>x.items.map(i=>esc(i.n)).join(T.x_sep)).join(' / ')}</span>`:''}</button>`;
     const s=score(e);
-    return `<button class="drow" data-act="dayopen" data-aid="${aid}" data-d="${d}"><span class="mono">${fd(d,L)} ${newTag(aid,e.upd||e.at)}</span>
+    return `<button class="drow" data-act="dayopen" data-aid="${aid}" data-d="${d}"><span class="mono">${fd(d,L)} ${edTag(e)}${newTag(aid,e.upd||e.at)}</span>
       <span>${attOf(e)==='present'?'':`<span class="pill ${attOf(e)==='absent'?'warn':''}">${esc(attTxt(e,T)||T.rest)}</span>`}</span>
       <span class="num" data-l="${T.d_cond}">${s??'—'}</span><span class="num" data-l="${T.d_prac}">${e.min?`${e.min}′·${e.rpe}`:'—'}</span><span class="num" data-l="${T.h_w}">${e.weight?fmtW(e.weight):'—'}</span>
       <span class="dnote">${e.head?.length?'<span class="pill bad">⚠</span> ':''}${e.pain.length?`<span class="pill warn">${esc(e.pain.map(p=>ptxt(p,T)).join('・'))}</span> `:''}${XS(aid,d).length?'💪 ':''}${esc(e.note)}</span>
@@ -2346,7 +2372,7 @@ function entryModal(aid,d,L){
     <div class="stack" style="gap:8px">${e.types.length?`<div><div class="lbl">${T.content}</div>${esc(typeTxt(e,L))}</div>`:''}
      ${e.pain.length?`<div><div class="lbl">${T.pain}</div>${e.pain.map(p=>`<span class="pill warn">${esc(ptxt(p,T))}・${T.lv[p.level]}</span>`).join(' ')}</div>`:''}
      ${e.head?.length?`<div><div class="lbl">${T.head}</div>${e.head.map(k=>`<span class="pill bad">${T.hs[k]}</span>`).join(' ')}</div>`:''}</div></div>
-   ${e.note?`<div style="margin-top:12px"><div class="lbl">${T.note}</div><p style="white-space:pre-wrap;margin:4px 0">${esc(e.note)}</p></div>`:''}${cmFromBtn(aid,d,T)}
+   ${e.note||e.seenNote?`<div style="margin-top:12px"><div class="lbl">${T.note} ${edTag(e)}</div><p style="white-space:pre-wrap;margin:4px 0">${noteHtml(e)}</p></div>`:''}${cmFromBtn(aid,d,T)}
    ${xDayBlock(aid,d,L)}
    ${stamp(e,T)}
    <div style="margin-top:12px">${e.comment?cmtBlock(aid,d,e,T):composer({form:'comment',attrs:`data-aid="${aid}" data-d="${d}"`,id:`mc-${aid}-${d}`,name:'c',ph:T.cmt_ph,send:T.send,extra:micBtn(`mc-${aid}-${d}`,prefs(aid).lang==='en'?'en-US':'ja-JP')})}${!e.comment&&e.seen?`<div class="seen">${T.seen_pill}</div>`:''}</div>`;
