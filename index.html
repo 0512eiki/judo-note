@@ -702,6 +702,7 @@ textarea[data-memo]{cursor:text}
 }
 .paper .nt,.paper .cm,.paper .typed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}   /* 冊子：とても長い文章は数行で「…」（全文はアプリで） */
 .paper .qa .q,.paper .qa .a{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden}
+.cw-noundo{font-size:12px;color:#7a6a00;font-weight:700;align-self:center}
 </style>
 </head>
 <body>
@@ -807,6 +808,7 @@ const I18N = {
   ch_ask_t:'質問を送りました！', ch_ask:['質問できるのはえらい！コーチからの返事を待っていてね。','いい質問！返事が来たら「質問」タブに数字が出るよ。'],
   ch_reply_t:'返信を送りました', ch_reply_c:['選手にしっかり届きます。ありがとうございます！','ひとことが選手の力になります。'], ch_reply_a:['送りました！やりとりを続けていこう。'],
   ch_cmt_t:'コメントを送りました', ch_cmt:['選手の励みになります。ありがとうございます！','選手の画面にすぐ表示されます。'],
+  cw_noundo:'🔒 送ると取り消せません（選手に届きます）',
   ch_seen_t:'「見たよ」を送りました', ch_seen:['選手に「コーチが見ました」と表示されます。'],
   ch_run_t:'ランニングを記録しました！', ch_run:['コツコツが力になる。ナイスラン！','よく走った！次も自分と勝負しよう。'], ch_pb_t:'🏅 自己ベスト更新！', ch_pb:['すごい！新しい記録だ！','努力が結果に出たね。おめでとう！'],
   ch_mr_t:'振り返りを保存しました！', ch_mr:['試合のあとにふり返れるのは、強くなる選手の証拠。次につなげよう！','おつかれさま！書いたことを次の稽古に活かそう。'],
@@ -959,6 +961,7 @@ const I18N = {
   ch_ask_t:'Question sent!', ch_ask:['Asking questions is how you get better. Watch for your coach’s reply.','Good question! A number appears on the Questions tab when they reply.'],
   ch_reply_t:'Reply sent', ch_reply_c:['It will reach your athlete. Thank you!','A few words go a long way.'], ch_reply_a:['Sent! Keep the conversation going.'],
   ch_cmt_t:'Comment sent', ch_cmt:['This will encourage your athlete. Thank you!','It shows on the athlete’s screen right away.'],
+  cw_noundo:'🔒 Can’t be undone once sent (goes to the athlete)',
   ch_seen_t:'“Seen” sent', ch_seen:['The athlete sees “Coach has seen this”.'],
   ch_run_t:'Run saved!', ch_run:['Consistency pays off. Nice run!','Great effort! Beat yourself again next time.'], ch_pb_t:'🏅 New personal best!', ch_pb:['Amazing — a new record!','Your hard work is paying off. Congratulations!'],
   ch_mr_t:'Match review saved!', ch_mr:['Reviewing after a match is what strong athletes do. Carry it into the next one!','Well done! Use this in your next practice.'],
@@ -1858,7 +1861,7 @@ function composer({form,attrs,id,name,ph,value,send,extra,cancel}){
     <div class="cw-edit" ${prev?'hidden':''}><textarea class="inp cw-ta ${v?'has':''}" id="${id}" data-b="${esc(value||'')}" name="${name}" rows="1" maxlength="20000" placeholder="${esc(ph||'')}">${esc(v)}</textarea>
       <div class="row cw-bar"><button type="button" class="btn sm" data-act="cwdone">${T.cw_done}</button>${extra||cancel?`<span class="cw-far">${extra||''}${cancel||''}</span>`:''}</div></div>
     <div class="cw-prev" ${prev?'':'hidden'}><div class="cw-lbl"><span>${T.cw_check}<small>${T.cw_tap}</small></span><button type="button" class="cw-editbtn" data-act="cwedit">✏️ ${T.cw_edit}</button></div><div class="cw-text" data-act="cwedit" role="button" tabindex="0">${esc(v)}</div>
-      <div class="row cw-bar"><button class="btn sm" type="submit">${send} ➤</button>${cancel?`<span class="cw-far">${cancel}</span>`:''}</div></div></form>`;   // 「直す」は文章の右上に離して置く（送信・見たよ と押し間違えないように）
+      <div class="row cw-bar"><button class="btn sm" type="submit">${send} ➤</button>${(form==='comment'||form==='reply')&&me()?.role==='coach'?`<small class="cw-noundo">${T.cw_noundo}</small>`:''}${cancel?`<span class="cw-far">${cancel}</span>`:''}</div></div></form>`;   // 12/17：コーチが選手へ送る物は、送ったら取り消せないことを送るボタンの横に   // 「直す」は文章の右上に離して置く（送信・見たよ と押し間違えないように）
 }
 function cwGrow(ta){ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight+2,ta.classList.contains('has')||document.activeElement===ta?120:44)+'px'}
 function cwMode(f,prev){const ta=f.querySelector('.cw-ta');f.querySelector('.cw-edit').hidden=prev;f.querySelector('.cw-prev').hidden=!prev;
