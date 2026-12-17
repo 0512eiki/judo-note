@@ -3189,7 +3189,7 @@ function rememberCurrent(key){
   const reg=regLoad().filter(r=>r.key!==key); reg.unshift({key,login:m.login,name:m.name,role:m.role,pw:false}); regSave(reg);
 }
 async function activate(key,user){   // このアカウントを使う
-  sb=clientFor(key); setCurKey(key); await afterSignIn(user); rememberCurrent(key);
+  sb=clientFor(key); setCurKey(key); await afterSignIn(user); rememberCurrent(key); coachLink();   // 12/17 入口から来た印があれば、ログインのあとに開く
 }
 async function switchTo(login){
   const r=regLoad().find(x=>x.login===login); if(!r)return;
@@ -3582,6 +3582,19 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(UI.settings||UI.
 
 /* ---------- 起動 ---------- */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* 12/17：柔道の入口（コーチだけのアプリ「柔道」）の「選手」タブから、返信の画面のその記録・質問を開く（#coach-reply=e|選手|日 ／ q|質問）
+   コーチのときだけ。選手・保護者の画面では何もしない。開いたら住所から印を消す */
+const coachLinkRe=/^#coach-reply(?:=(.*))?$/;
+function coachLink(){
+  const d=coachLinkRe.exec(location.hash);if(!d||!UI.session||me()?.role!=='coach')return false;
+  history.replaceState(null,'',location.pathname+location.search);
+  let k='';try{k=decodeURIComponent(d[1]||'')}catch{}
+  const aid=/^e\|/.test(k)?k.split('|')[1]:/^q\|/.test(k)?(ST.threads||[]).find(th=>th.id===k.slice(2))?.aid:null;
+  UI.previewAs=null;UI.sel=null;UI.view='reply';
+  if(aid&&ATH.some(a=>a.id===aid)){replySelect(aid);UI.rtarget=k;UI.rpane='write'}
+  render();window.scrollTo(0,0);return true;
+}
+addEventListener('hashchange',coachLink);
 (async function boot(){
   const m=/^#join-([A-Za-z0-9]{6,12})$/.exec(location.hash);
   if(m){UI.auth='join';UI.join={code:m[1].toUpperCase()};history.replaceState(null,'',location.pathname)}
@@ -3590,7 +3603,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   try{
     const {data}=await sb.auth.getSession();
     UI.booting=false;
-    if(data.session&&!m){UI.navBoot=true;await afterSignIn(data.session.user);clearTimeout(slow);rememberCurrent(curKey());return}
+    if(data.session&&!m){UI.navBoot=true;await afterSignIn(data.session.user);clearTimeout(slow);rememberCurrent(curKey());coachLink();return}
     if(m)UI.authUser=null;
   }catch(e){UI.booting=false;UI.err=errText(e);logErr('boot',String(e?.message||e));
     if(UI.session&&!me()){clearTimeout(slow);const T=I18N[UI.loginLang];app.innerHTML=`<div class="login"><div class="card stack" style="max-width:360px"><div>${T.boot_off}</div><button class="btn" onclick="location.reload()">${T.boot_retry}</button></div></div>`;addEventListener('online',()=>location.reload(),{once:true});return}}   // ログインしたまま電波が弱いだけ：ログイン画面を出さない。電波が戻ったら自動で読み込む
